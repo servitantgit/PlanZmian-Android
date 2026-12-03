@@ -24,9 +24,9 @@ data class UiState(
     val isEditMode: Boolean = false,
     val editBrush: String? = null,
     val isOvertimeEditMode: Boolean = false,
-    val otEditRate: Int = 50,
     val otDefaultBefore: Double? = null,
     val otDefaultAfter: Double? = null,
+    val otDefaultWeekend: Double? = null,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val userEmail: String? = null,
     val settingsSubScreen: String = "main"
@@ -43,6 +43,8 @@ data class UiState(
     val monthDays: List<DayInfo> get() = getMonthDays(month)
 
     val vacationUsedWorking: Int get() = ScheduleEngine.vacationWorkingDaysUsed(personal, year, brigade)
+    val vacationUsedTotal: Int get() = ScheduleEngine.vacationTotalUsed(personal, year, brigade)
+    val vacationPreUsed: Int get() = ScheduleEngine.vacationPreUsed(personal, brigade)
     val vacationLimit: Int get() = ScheduleEngine.vacationLimit(personal, brigade)
     val vacationLeft: Int get() = ScheduleEngine.vacationRemaining(personal, year, brigade)
     val isScheduleAvailable: Boolean get() = ScheduleEngine.isScheduleAvailable(year)
