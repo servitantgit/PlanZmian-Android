@@ -71,4 +71,20 @@ class ShareLinkBuilderTest {
             ShareLinkBuilder.build(state),
         )
     }
+    @Test
+    fun tableYearModeOmitsMonthAndBrigade() {
+        val state = UiState(
+            view = AppView.TABLE,
+            year = 2027,
+            month = 4,
+            brigade = Brigade.D,
+            isYearMode = true,
+        )
+
+        assertEquals(
+            "https://planzmian.pages.dev/?view=table&y=2027&rok=1",
+            ShareLinkBuilder.build(state),
+        )
+    }
+
 }
