@@ -1,54 +1,48 @@
 # PlanZmian — Android (Kotlin)
 
-Native Android app for a 4-brigade / 3-shift factory schedule (year 2026 data included).
+Native Android app for a 4-brigade / 3-shift factory schedule.
 
-**Package:** `com.grafik`  
+**Application ID:** `com.grafik` (kept stable for update compatibility)  
 **UI:** Jetpack Compose + Material 3  
-**Min SDK:** 26
+**Min SDK:** 26  
+**Languages:** Ukrainian / English / Polish
 
-## Features (Phase A)
+## Features
 
-- Dashboard: today's shift, vacation quota, until day-off
-- Month calendar with color-coded cells
-- Vacations with **working-day** limit
-- Overtime (before/after hours + 50/100/200%)
+- Dashboard with today's shift and schedule information
+- Monthly shift calendar
+- Vacation tracking with working-day limits
+- Overtime calculations
 - Notes with auto-save
-- Shift notifications (WorkManager)
-- Languages: UK / EN / PL
+- Shift notifications and home-screen widgets
+- Google Drive synchronization
 
 ## Open in Android Studio
 
-1. **File → Open** this folder
-2. Gradle Sync
-3. Run on device/emulator
-
-## Package layout
-
-```
-app/src/main/java/com/grafik/
-  data/       Schedule2026, PersonalRepository
-  domain/     Models, ScheduleEngine, OvertimeLogic
-  notify/     ShiftNotifier + Worker
-  ui/         ViewModel, screens, theme
-  util/       I18n
-  MainActivity.kt
-```
+1. **File → Open** this folder.
+2. Complete Gradle Sync.
+3. Run the app on a device or emulator.
 
 ## Build
+
+Debug APK:
 
 ```bash
 ./gradlew :app:assembleDebug
 ```
 
-## GitHub
+Unit tests:
 
 ```bash
-git init
-git add .
-git commit -m "Initial commit: PlanZmian Android (Kotlin/Compose)"
-git branch -M main
-git remote add origin https://github.com/servitantgit/PlanZmian-Android.git
-git push -u origin main
+./gradlew :app:testDebugUnitTest
 ```
 
-Factory schedule data originates from the web PWA schedule.
+## Releases
+
+Release builds are created by GitHub Actions when a tag matching `v*` is pushed. The workflow runs unit tests, signs the APK, and attaches it to a GitHub Release.
+
+See [docs/RELEASING.md](docs/RELEASING.md) for one-time signing setup and release instructions. The signing keystore is not stored in this repository.
+
+## Repository
+
+https://github.com/servitantgit/PlanZmian-Android
