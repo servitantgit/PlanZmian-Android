@@ -91,7 +91,7 @@ fun ShiftHandoffFlowCard(state: UiState, cells: List<HandoffCell>, modifier: Mod
 private fun HandoffCellView(state: UiState, cell: HandoffCell, modifier: Modifier = Modifier) {
     val lang = state.language
     val bg = if (cell.isOvertime) {
-        state.overtimeRateColor(cell.overtime?.ratePercent ?: 50)
+        state.overtimeRateColor(cell.overtimeBreakdown?.highestRate ?: 50)
     } else {
         state.shiftColor(cell.shift)
     }
@@ -114,7 +114,7 @@ private fun HandoffCellView(state: UiState, cell: HandoffCell, modifier: Modifie
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(
-                    text = "+${cell.overtime?.ratePercent ?: 50}%",
+                    text = "+${cell.overtimeBreakdown?.highestRate ?: 50}%",
                     color = onColor.copy(alpha = 0.85f),
                     fontSize = 9.sp,
                     fontWeight = FontWeight.SemiBold,
