@@ -102,9 +102,7 @@ Merged work on `main`:
 - Year-dependent initial UI state and unknown result for days-until-free merged in PR #3.
 
 In progress at the time of this update:
-- PR #4, personal data integrity and backup protection: https://github.com/servitantgit/PlanZmian-Android/pull/4
-- The PR adds strict JSON validation before local updates/Drive backup/restore, rejects invalid remote backup before local write, handles sync failures, adds unit tests, and configures Android backup inclusion rules.
-- CI status must be checked against the latest PR head before merge. Do not assume it is green from an earlier commit.
+- Personal data integrity and backup protection — merged in PR #4, merge commit `96567ad`; strict JSON validation, safe Drive backup/restore, failure handling, regression tests, and Android backup inclusion rules are now on `main`.
 
 No release is implied by these merges or this PR.
 
@@ -115,11 +113,11 @@ Maintain this order and update statuses as work is completed:
 1. Factory schedule synchronization (API, validation, cache, ETag, offline fallback, widget refresh) — done.
 2. Missing-year handling; unknown schedule is not a free day — done.
 3. Remove hardcoded-year assumptions and verify planned-hours calculations — addressed in PR #3; continue to check future-year behavior when relevant.
-4. Protect personal data from destructive read errors and validate backups — PR #4 in progress; merge only after green CI and user confirmation.
-5. Align overtime, vacation and shift logic with the web PlanZmian reference.
+4. Protect personal data from destructive read errors and validate backups — done; PR #4 merged to `main`, merge CI successful.
+5. Align overtime, vacation and shift logic with the web PlanZmian reference — in progress.
 6. Port remaining web capabilities, then improve notifications, widgets and UI.
 7. Full regression testing and release, only with user approval.
 
 ## 9. Working agreement
 
-Read `AGENT.md` and this document before every task. Inspect current source and CI; do not rely on stale conversation summaries when repository state can be checked. Make small, cause-driven changes, add regression tests, update these docs and the relevant feature docs, and report only verified results. Keep unimplemented ideas separate from completed work.
+Read `AGENT.md` and this document before every task. The owner prefers direct work on `main`; do not create branches or PRs unless requested or technically necessary. Inspect current source and CI; do not rely on stale conversation summaries when repository state can be checked. Make small, cause-driven changes, add regression tests, update these docs and the relevant feature docs, and report only verified results. Keep unimplemented ideas separate from completed work.
