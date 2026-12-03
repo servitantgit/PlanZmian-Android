@@ -35,7 +35,7 @@ class ShiftWidget : GlanceAppWidget() {
         val brigade = Brigade.fromId(personal.myBrigadeId)
         val lang = repo.language.first()
 
-        val (todayInfo, tomorrowInfo) = computeShiftInfos(personal, brigade)
+        val (todayInfo, tomorrowInfo) = computeShiftInfos(widgetDisplayData(personal), brigade)
 
         provideContent {
             WidgetContent(lang, brigade.id, todayInfo, tomorrowInfo)
@@ -48,7 +48,7 @@ class ShiftWidget : GlanceAppWidget() {
         val brigade = Brigade.fromId(personal.myBrigadeId)
         val lang = repo.language.first()
 
-        val (todayInfo, tomorrowInfo) = computeShiftInfos(personal, brigade)
+        val (todayInfo, tomorrowInfo) = computeShiftInfos(widgetDisplayData(personal), brigade)
 
         provideContent {
             WidgetContent(lang, brigade.id, todayInfo, tomorrowInfo)

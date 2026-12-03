@@ -48,7 +48,7 @@ class HandoffWidget : GlanceAppWidget() {
         val personal = withTimeoutOrNull(1000.milliseconds) { repo.personalData.first() } ?: PersonalData()
         val lang = withTimeoutOrNull(1000.milliseconds) { repo.language.first() } ?: "uk"
 
-        provideContent { HandoffWidgetContent(personal, lang) }
+        provideContent { HandoffWidgetContent(widgetDisplayData(personal), lang) }
     }
 
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
@@ -56,7 +56,7 @@ class HandoffWidget : GlanceAppWidget() {
         val personal = withTimeoutOrNull(1000.milliseconds) { repo.personalData.first() } ?: PersonalData()
         val lang = withTimeoutOrNull(1000.milliseconds) { repo.language.first() } ?: "uk"
 
-        provideContent { HandoffWidgetContent(personal, lang) }
+        provideContent { HandoffWidgetContent(widgetDisplayData(personal), lang) }
     }
 }
 
