@@ -172,10 +172,12 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             val s = state.value
             val factoryFree = ScheduleEngine.factoryShift(s.year, s.month, day, s.brigade) == com.grafik.domain.ShiftType.FREE
+            val scheduledWorking = ScheduleEngine.scheduledShift(s.personal, s.year, s.month, day, s.brigade).isWorking
+            val weekendOnly = factoryFree && !scheduledWorking
             val before = otDefaultBefore.value
             val after = otDefaultAfter.value
             val weekend = otDefaultWeekend.value
-            val valid = if (factoryFree) {
+            val valid = if (weekendOnly) {
                 OvertimeCalculator.isValidWeekendHours(weekend)
             } else {
                 OvertimeCalculator.isValidBeforeAfterHours(before) &&
@@ -185,10 +187,7 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
                 _syncEvents.emit(SyncEvent.ShowMessage("overtimeInvalid"))
                 return@launch
             }
-            val entry = if (factoryFree) {
-                if ((weekend ?: 0.0) > 0.0) {
-                    repo.setCustomShift(s.year, s.month, day, s.brigade, null)
-                }
+            val entry = if (weekendOnly) {
                 OvertimeEntry(weekendHours = weekend)
             } else {
                 OvertimeEntry(before, after)
