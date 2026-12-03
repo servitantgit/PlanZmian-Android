@@ -532,13 +532,23 @@ private fun ShiftColorChip(
 @Composable
 private fun EditOvertimePalette(state: UiState, vm: GrafikViewModel) {
     val lang = state.language
-    val rate = state.otEditRate
     val selectedDay = state.selectedDay
+    val selectedInfo = selectedDay?.let { day ->
+        ScheduleEngine.dayInfo(state.personal, state.year, state.month, day, state.brigade)
+    }
+    val factoryFree = selectedInfo?.factoryShift == ShiftType.FREE
+    val canEditBeforeAfter = selectedInfo?.let {
+        ScheduleEngine.scheduledShift(state.personal, it.year, it.month, it.day, it.brigade).isWorking
+    } == true && !factoryFree
+
     var beforeText by remember(selectedDay) {
         mutableStateOf(state.otDefaultBefore?.let { formatHours(it) }.orEmpty())
     }
     var afterText by remember(selectedDay) {
         mutableStateOf(state.otDefaultAfter?.let { formatHours(it) }.orEmpty())
+    }
+    var weekendText by remember(selectedDay) {
+        mutableStateOf(state.otDefaultWeekend?.let { formatHours(it) }.orEmpty())
     }
 
     Column(
@@ -568,69 +578,58 @@ private fun EditOvertimePalette(state: UiState, vm: GrafikViewModel) {
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
         )
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OutlinedTextField(
-                value = beforeText,
-                onValueChange = { text ->
-                    beforeText = text.filter { c -> c.isDigit() || c == '.' || c == ',' }
-                    vm.setOtDefaultBefore(parseHours(beforeText))
-                },
-                label = { Text(I18n.t(lang, "before") + " h") },
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            )
-            OutlinedTextField(
-                value = afterText,
-                onValueChange = { text ->
-                    afterText = text.filter { c -> c.isDigit() || c == '.' || c == ',' }
-                    vm.setOtDefaultAfter(parseHours(afterText))
-                },
-                label = { Text(I18n.t(lang, "after") + " h") },
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            listOf(50, 100, 200).forEach { p ->
-                FilterChip(
-                    selected = rate == p,
-                    onClick = { vm.setOtEditRate(p) },
-                    label = { Text("+$p%") },
+        when {
+            selectedDay == null -> Text(I18n.t(lang, "editHint"))
+            factoryFree -> {
+                OutlinedTextField(
+                    value = weekendText,
+                    onValueChange = {
+                        weekendText = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }
+                        vm.setOtDefaultWeekend(parseHours(weekendText))
+                    },
+                    label = { Text(I18n.t(lang, "weekendHours") + " h") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
             }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            FilterChip(
-                selected = rate == 0,
-                onClick = {
-                    vm.setOtEditRate(0)
-                    beforeText = ""
-                    afterText = ""
-                    vm.setOtDefaultBefore(null)
-                    vm.setOtDefaultAfter(null)
-                },
-                label = { Text(I18n.t(lang, "clearOvertime")) },
-            )
+            canEditBeforeAfter -> {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OutlinedTextField(
+                        value = beforeText,
+                        onValueChange = {
+                            beforeText = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }
+                            vm.setOtDefaultBefore(parseHours(beforeText))
+                        },
+                        label = { Text(I18n.t(lang, "before") + " h") },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    )
+                    OutlinedTextField(
+                        value = afterText,
+                        onValueChange = {
+                            afterText = it.filter { ch -> ch.isDigit() || ch == '.' || ch == ',' }
+                            vm.setOtDefaultAfter(parseHours(afterText))
+                        },
+                        label = { Text(I18n.t(lang, "after") + " h") },
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    )
+                }
+            }
+            else -> Text(I18n.t(lang, "noSchedule"), color = MaterialTheme.colorScheme.error)
         }
 
         Button(
             onClick = { vm.finishOvertimeEditMode() },
             modifier = Modifier.fillMaxWidth(),
+            enabled = selectedDay != null && (factoryFree || canEditBeforeAfter),
         ) {
             Icon(Icons.Default.Done, null)
             Spacer(Modifier.width(6.dp))
