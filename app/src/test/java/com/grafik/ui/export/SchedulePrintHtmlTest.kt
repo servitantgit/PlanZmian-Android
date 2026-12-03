@@ -47,7 +47,7 @@ class SchedulePrintHtmlTest {
         assertTrue(normal.contains("&lt;script&gt;"))
         assertFalse(normal.contains("<script>alert"))
         assertFalse(privateHtml.contains("alert"))
-        assertFalse(private.contains("<th>Note</th>"))
+        assertFalse(privateHtml.contains("<th>Note</th>"))
     }
 
     @Test
