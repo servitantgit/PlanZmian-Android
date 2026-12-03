@@ -12,7 +12,8 @@ Native Android app for a 4-brigade / 3-shift factory schedule.
 - Dashboard with today's shift and schedule information
 - Monthly shift calendar
 - Vacation tracking with working-day limits
-- Overtime calculations
+- Overtime calculations with automatic +50% / +100% / +200% breakdown
+- Share Center with contextual links and locally generated QR codes
 - Notes with auto-save
 - Shift notifications and home-screen widgets
 - Google Drive synchronization with validation before backup restore and protection against overwriting corrupted personal data
