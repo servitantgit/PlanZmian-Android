@@ -8,7 +8,6 @@ import com.grafik.data.RemoteScheduleRepository
 import com.grafik.domain.AppView
 import com.grafik.domain.Brigade
 import com.grafik.domain.OvertimeEntry
-import com.grafik.domain.OvertimeLogic
 import com.grafik.domain.ScheduleEngine
 import com.grafik.sync.GoogleDriveService
 import kotlinx.coroutines.Job
@@ -168,13 +167,16 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
         if (day != null) {
             viewModelScope.launch {
                 val s = state.value
-                val before = otDefaultBefore.value
-                val after = otDefaultAfter.value
-                val weekend = otDefaultWeekend.value
-                if ((weekend ?: 0.0) > 0.0) {
-                    repo.setCustomShift(s.year, s.month, day, s.brigade, null)
+                val factoryFree = ScheduleEngine.factoryShift(s.year, s.month, day, s.brigade) == com.grafik.domain.ShiftType.FREE
+                val entry = if (factoryFree) {
+                    val weekend = otDefaultWeekend.value
+                    if ((weekend ?: 0.0) > 0.0) {
+                        repo.setCustomShift(s.year, s.month, day, s.brigade, null)
+                    }
+                    OvertimeEntry(weekendHours = weekend)
+                } else {
+                    OvertimeEntry(otDefaultBefore.value, otDefaultAfter.value)
                 }
-                val entry = OvertimeEntry(before, after, weekend)
                 repo.setOvertime(s.year, s.month, day, s.brigade, entry.takeIf { it.hasAny })
             }
         }
