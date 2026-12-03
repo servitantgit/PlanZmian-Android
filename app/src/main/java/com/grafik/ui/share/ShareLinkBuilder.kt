@@ -22,7 +22,7 @@ object ShareLinkBuilder {
         val hasYearMode = state.isYearMode && (view == "month" || view == "table")
         if (hasYearMode) params += "rok=1"
 
-        if (view == "month" || (view == "table" && !hasYearMode)) {
+        if ((view == "month" || view == "table") && !hasYearMode) {
             params += "m=" + state.month
         }
         if (view == "month" && state.selectedDay != null && !hasYearMode) {
