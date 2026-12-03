@@ -36,7 +36,7 @@ object IcsExporter {
                     uid = "$year-$month-$day-${brigade.id}@planzmian",
                     start = formatDateTime(start),
                     end = formatDateTime(end),
-                    summary = "$shift - Brygada ${brigade.id}",
+                    summary = "${shift.code} - Brygada ${brigade.id}",
                 )
             }
         }
