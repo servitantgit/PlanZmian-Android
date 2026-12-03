@@ -81,13 +81,22 @@ object ShiftNotifier {
         )
     }
 
-    fun canPostNotifications(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
-        return ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.POST_NOTIFICATIONS,
-        ) == PackageManager.PERMISSION_GRANTED
-    }
+    fun hasRuntimePermission(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+
+    fun areAppNotificationsEnabled(context: Context): Boolean =
+        NotificationManagerCompat.from(context).areNotificationsEnabled()
+
+    fun canPostNotifications(context: Context): Boolean =
+        ShiftReminderLogic.canPostNotifications(
+            sdkInt = Build.VERSION.SDK_INT,
+            runtimePermissionGranted = hasRuntimePermission(context),
+            appNotificationsEnabled = areAppNotificationsEnabled(context),
+        )
 
     @SuppressLint("MissingPermission")
     fun show(

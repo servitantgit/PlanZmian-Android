@@ -66,7 +66,7 @@ Detailed storage and backup scope: [PERSONAL_DATA_AND_BACKUP.md](PERSONAL_DATA_A
 - Vacation tracking with per-brigade limits, pre-tracking usage, and working-day counting based on effective personal shifts.
 - Overtime breakdown into +50%, +100% and +200% based on actual time, holidays, weekend-hours entries, and extra shifts.
 - Personal notes with auto-save.
-- Shift notifications.
+- Shift notifications. Posting checks both the Android 13+ runtime permission and the app-level notification switch on all supported Android versions. The settings screen refreshes this status when returning to the app.
 - Home-screen widgets (day, week, month, shift, handoff) display the selected brigade’s effective schedule, including personal shift overrides, vacations and overtime.
 - Google Drive profile backup/restore.
 - Remote factory schedule refresh and offline fallback.
@@ -117,7 +117,7 @@ Completed in the current implementation:
 
 Current next task:
 - Contextual Share Center and ICS calendar export are implemented. Current-view printing has been removed as unnecessary for the Android app.
-- Notifications, widgets and UI review is underway. The demonstration-only privacy mode has been removed from the Android app; notification timing and the remaining UI review are still to be checked before manual device verification.
+- Notification permission handling was audited: app-level notification blocking is checked on every supported Android version, with settings navigation and regression tests. Widget refresh triggers were audited; displayed personal-data changes refresh widgets through the repository, and remote schedule changes plus the periodic worker also refresh them. Remaining notification timing/device behavior and UI review are pending.
 - ICS export details: [EXPORT.md](EXPORT.md).
 
 No release is implied by these merges.

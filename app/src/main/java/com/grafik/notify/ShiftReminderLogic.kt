@@ -7,6 +7,9 @@ object ShiftReminderLogic {
 
     const val WINDOW_MINUTES = 30L
 
+    fun canPostNotifications(sdkInt: Int, runtimePermissionGranted: Boolean, appNotificationsEnabled: Boolean): Boolean =
+        (sdkInt < 33 || runtimePermissionGranted) && appNotificationsEnabled
+
     fun isWithinWindow(
         now: LocalDateTime,
         shiftStart: LocalDateTime,

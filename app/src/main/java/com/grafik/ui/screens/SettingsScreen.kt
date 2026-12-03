@@ -81,6 +81,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
@@ -366,6 +369,20 @@ private fun NotificationSettings(state: UiState, vm: GrafikViewModel) {
     val context = LocalContext.current
     val selectedSound = state.personal.notificationSound
     val vibrate = state.personal.notificationVibration
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var canPostNotifications by remember(context) {
+        mutableStateOf(ShiftNotifier.canPostNotifications(context))
+    }
+
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                canPostNotifications = ShiftNotifier.canPostNotifications(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     var permissionAction by remember { mutableStateOf<String?>(null) }
 
@@ -397,14 +414,20 @@ private fun NotificationSettings(state: UiState, vm: GrafikViewModel) {
     }
 
     fun runNotificationAction(action: String) {
-        if (ShiftNotifier.canPostNotifications(context)) {
-            if (action == "enable") vm.setNotificationsEnabled(true) else sendTestNotification()
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (!ShiftNotifier.hasRuntimePermission(context)) {
             permissionAction = action
             permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            Toast.makeText(context, I18n.t(lang, "notificationPermissionDenied"), Toast.LENGTH_LONG).show()
+            return
         }
+        if (!ShiftNotifier.areAppNotificationsEnabled(context)) {
+            if (action == "enable") vm.setNotificationsEnabled(true)
+            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            }
+            context.startActivity(intent)
+            return
+        }
+        if (action == "enable") vm.setNotificationsEnabled(true) else sendTestNotification()
     }
 
     val tones = remember { mutableStateListOf<ToneItem>() }
@@ -458,14 +481,20 @@ private fun NotificationSettings(state: UiState, vm: GrafikViewModel) {
             },
         )
     }
-    if (state.personal.notificationsEnabled && !ShiftNotifier.canPostNotifications(context)) {
+    if (state.personal.notificationsEnabled && !canPostNotifications) {
         Text(
             I18n.t(lang, "notificationPermissionMissing"),
             color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodySmall,
         )
+        Button(onClick = { runNotificationAction("enable") }) {
+            Text(I18n.t(lang, "openNotificationSettings"))
+        }
     }
-    Button(onClick = { runNotificationAction("test") }) {
+    Button(
+        onClick = { runNotificationAction("test") },
+        enabled = canPostNotifications,
+    ) {
         Text(I18n.t(lang, "notificationTestButton"))
     }
 

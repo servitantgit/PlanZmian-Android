@@ -27,6 +27,20 @@ class ShiftReminderLogicTest {
     }
 
     @Test
+    fun notificationPostingRequiresAppNotificationsToBeEnabledOnAllAndroidVersions() {
+        assertFalse(ShiftReminderLogic.canPostNotifications(32, true, false))
+        assertTrue(ShiftReminderLogic.canPostNotifications(32, false, true))
+        assertTrue(ShiftReminderLogic.canPostNotifications(32, true, true))
+    }
+
+    @Test
+    fun notificationPostingRequiresRuntimePermissionOnAndroid13AndNewer() {
+        assertFalse(ShiftReminderLogic.canPostNotifications(33, false, true))
+        assertTrue(ShiftReminderLogic.canPostNotifications(33, true, true))
+        assertFalse(ShiftReminderLogic.canPostNotifications(37, true, false))
+    }
+
+    @Test
     fun notificationKeyIsSpecificToDateBrigadeAndLeadTime() {
         val date = LocalDate.of(2026, 12, 4)
         assertEquals("sent_2026-12-04_A_2_6", ShiftReminderLogic.notificationKey(date, "A", 2, 6))
