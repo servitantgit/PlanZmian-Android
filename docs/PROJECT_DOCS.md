@@ -19,7 +19,7 @@ Source root: `app/src/main/java/com/grafik/`
 | Area | Main files | Responsibility |
 |---|---|---|
 | Entry point | `MainActivity.kt` | Android activity and Compose app entry |
-| Domain | `domain/Models.kt`, `ScheduleEngine.kt`, `OvertimeLogic.kt`, `HandoffLogic.kt`, `Holidays.kt` | Shift model and schedule/business calculations |
+| Domain | `domain/Models.kt`, `ScheduleEngine.kt`, `HandoffLogic.kt`, `Holidays.kt`, `domain/schedule/ShiftResolver.kt`, `domain/vacation/VacationCalculator.kt`, `domain/overtime/OvertimeCalculator.kt` | Small `ScheduleEngine` facade over pure shift, vacation and overtime rules |
 | Factory schedule data | `data/Schedule2026.kt`, `FactoryScheduleCatalog.kt`, `RemoteScheduleRepository.kt` | Bundled fallback, validated year catalog, remote API/cache |
 | Personal data | `data/PersonalRepository.kt`, `data/PersonalDataJson.kt` | Preferences DataStore and personal JSON validation |
 | View state | `ui/GrafikViewModel.kt`, `ui/UiState.kt` | State, orchestration, schedule refresh and sync events |
@@ -49,7 +49,7 @@ API contract, validation and fallback details: [FACTORY_SCHEDULE_API.md](FACTORY
 ## 4. Personal data and backup boundaries
 
 - Personal profile data is stored locally in Preferences DataStore through `PersonalRepository`.
-- Profile fields include user-entered schedule information such as vacations, notes, overtime, custom shifts, vacation limits, notification preferences, privacy mode, colors and country.
+- Profile fields include user-entered schedule information such as vacations, notes, overtime (before/after/weekend hours), custom shifts, vacation limits and pre-tracking vacation use per brigade, notification preferences, privacy mode, colors and country.
 - Selected brigade/language preferences are separate DataStore preferences.
 - The factory schedule API must not receive personal data.
 - Google Drive backup/restore is handled by `GoogleDriveService` and initiated through the ViewModel.
