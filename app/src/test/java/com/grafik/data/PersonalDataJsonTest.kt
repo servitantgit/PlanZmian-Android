@@ -52,7 +52,10 @@ class PersonalDataJsonTest {
             """{"vacations":{"A":["2026-12-4",false]}}""",
             """{"vacationPreUsed":[]}""",
             """{"overtimes":{"2026-12-3-A":{"weekendHours":"4"}}}""",
-            """{"overtimes":{"2026-12-3-A":{"ratePercent":100}}}"""
+            """{"overtimes":{"2026-12-3-A":{"ratePercent":100}}}""",
+            """{"overtimes":{"2026-12-3-A":{"beforeHours":6}}}""",
+            """{"overtimes":{"2026-12-3-A":{"weekendHours":0.25}}}""",
+            """{"overtimes":{"2026-12-3-A":{"weekendHours":25}}}"""
         )
 
         invalidJson.forEach { json ->
