@@ -121,11 +121,11 @@ object HandoffLogic {
         return cells
     }
 
-    /** Find a brigade (ideally not [exclude]) whose effective shift equals [shift] on [date]. */
+    /** Find a brigade (ideally not [exclude]) whose scheduled shift equals [shift] on [date]. Vacation is an overlay, not a change to the shift rotation. */
     private fun findBrigade(data: PersonalData, shift: ShiftType, date: LocalDate, exclude: Brigade): Brigade? {
         val other = Brigade.entries.firstOrNull { b ->
             b != exclude &&
-                ScheduleEngine.dayInfo(data, date.year, date.monthValue, date.dayOfMonth, b).effectiveShift == shift
+                ScheduleEngine.scheduledShift(data, date.year, date.monthValue, date.dayOfMonth, b) == shift
         }
         if (other != null) return other
         return Brigade.entries.firstOrNull { b ->
