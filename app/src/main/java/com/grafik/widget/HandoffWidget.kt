@@ -104,7 +104,7 @@ private fun HandoffWidgetContent(personal: PersonalData, lang: String) {
 @Composable
 private fun HandoffCellView(cell: HandoffCell, lang: String, modifier: GlanceModifier = GlanceModifier) {
     val bg = if (cell.isOvertime) {
-        overtimeColor(cell.overtime?.ratePercent ?: 50)
+        overtimeColor(cell.overtimeBreakdown?.highestRate ?: 50)
     } else {
         getShiftColor(cell.shift)
     }
@@ -119,7 +119,7 @@ private fun HandoffCellView(cell: HandoffCell, lang: String, modifier: GlanceMod
             HandoffCellType.OT_AFTER -> cell.overtime?.afterHours ?: 0.0
             else -> 0.0
         }
-        statusText = "+${cell.overtime?.ratePercent ?: 50}%"
+        statusText = "+${cell.overtimeBreakdown?.highestRate ?: 50}%"
         valueText = "${formatHours(hours)}h"
     } else {
         statusText = when (cell.type) {
