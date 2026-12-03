@@ -29,3 +29,8 @@ The ViewModel applies the last valid cached payload during initialization, then 
 A missing year is not treated as a day off. The domain model returns `ShiftType.UNKNOWN` when no validated schedule exists for the requested year/date. The UI renders `?` and the localized `noSchedule` message; it does not display a free-day label. Dashboard schedule-dependent summaries and handoff flow are suppressed while the current year's factory schedule is unavailable. Month and year views show an explicit warning, and schedule-dependent vacation/planned-hours summaries are not presented as valid values.
 
 Personal custom shifts and vacation entries remain available without a factory schedule. A custom shift still takes precedence over the missing factory value. Notifications do not fire for unknown shifts because they have no start time.
+
+
+## Year-dependent calculations
+
+The initial UI state uses the device's current year and month rather than a fixed calendar year. The dashboard's days-until-free calculation returns an unknown result when it reaches a date whose effective shift cannot be determined; the UI displays a dash instead of treating missing schedule data as a free day.

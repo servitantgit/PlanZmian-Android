@@ -212,7 +212,7 @@ fun DashboardScreen(state: UiState) {
             )
             StatCard(
                 title = I18n.t(lang, "untilFree"),
-                value = if (state.isScheduleAvailable) "$untilFree ${I18n.t(lang, "days")}" else "—",
+                value = untilFree?.let { "$it ${I18n.t(lang, "days")}" } ?: "—",
                 subtitle = " ", // Using single space for alignment
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
