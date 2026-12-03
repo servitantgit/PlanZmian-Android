@@ -4,6 +4,8 @@ import com.grafik.domain.OvertimeEntry
 import com.grafik.domain.ShiftType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 
@@ -77,4 +79,18 @@ class OvertimeCalculatorTest {
     fun totalHoursIncludesBeforeAfterAndWeekendEntries() {
         assertEquals(7.5, OvertimeCalculator.totalHours(OvertimeEntry(1.5, 2.0, 4.0)), 0.0001)
     }
+    @Test
+    fun enforcesWebDurationLimits() {
+        assertTrue(OvertimeCalculator.isValidWeekendHours(null))
+        assertTrue(OvertimeCalculator.isValidWeekendHours(0.5))
+        assertTrue(OvertimeCalculator.isValidWeekendHours(24.0))
+        assertFalse(OvertimeCalculator.isValidWeekendHours(0.25))
+        assertFalse(OvertimeCalculator.isValidWeekendHours(24.5))
+
+        assertTrue(OvertimeCalculator.isValidBeforeAfterHours(null))
+        assertTrue(OvertimeCalculator.isValidBeforeAfterHours(0.5))
+        assertTrue(OvertimeCalculator.isValidBeforeAfterHours(5.0))
+        assertFalse(OvertimeCalculator.isValidBeforeAfterHours(5.5))
+    }
+
 }
