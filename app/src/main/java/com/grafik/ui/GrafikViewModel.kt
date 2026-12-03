@@ -90,9 +90,8 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
             combine(isYearMode, isEditMode, editBrush) { y, e, b -> Triple(y, e, b) },
             combine(isOvertimeEditMode, otEditRate, otDefaultBefore, otDefaultAfter) { o, r, b, a -> OtUi(o, r, b, a) }
         ) { (y, e, b), ot -> EditUi(y, e, b, ot) },
-        combine(themeMode, userEmail, settingsSubScreen) { t, e, s -> Triple(t, e, s) },
-        scheduleVersion
-    ) { basic, n, warn, yrEdit, extra, _ ->
+        combine(themeMode, userEmail, settingsSubScreen, scheduleVersion) { t, e, s, _ -> Triple(t, e, s) }
+    ) { basic, n, warn, yrEdit, extra ->
         val (brigade, personal, language) = basic
         val (yrMode, edit, brush, ot) = yrEdit
         val (thm, email, subScreen) = extra
