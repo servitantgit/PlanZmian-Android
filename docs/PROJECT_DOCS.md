@@ -19,7 +19,7 @@ Source root: `app/src/main/java/com/grafik/`
 | Area | Main files | Responsibility |
 |---|---|---|
 | Entry point | `MainActivity.kt` | Android activity and Compose app entry |
-| Domain | `domain/Models.kt`, `ScheduleEngine.kt`, `HandoffLogic.kt`, `Holidays.kt`, `domain/schedule/ShiftResolver.kt`, `domain/vacation/VacationCalculator.kt`, `domain/overtime/OvertimeCalculator.kt` | Small `ScheduleEngine` facade over pure shift, vacation and overtime rules; see [SCHEDULE_LOGIC.md](SCHEDULE_LOGIC.md) |
+| Domain | `domain/Models.kt`, `ScheduleEngine.kt`, `HandoffLogic.kt`, `Holidays.kt`, `domain/schedule/ShiftResolver.kt`, `domain/vacation/VacationCalculator.kt`, `domain/overtime/OvertimeCalculator.kt`, `domain/export/IcsExporter.kt` | Small `ScheduleEngine` facade over pure shift, vacation and overtime rules; see [SCHEDULE_LOGIC.md](SCHEDULE_LOGIC.md) |
 | Factory schedule data | `data/Schedule2026.kt`, `FactoryScheduleCatalog.kt`, `RemoteScheduleRepository.kt` | Bundled fallback, validated year catalog, remote API/cache |
 | Personal data | `data/PersonalRepository.kt`, `data/PersonalDataJson.kt` | Preferences DataStore and personal JSON validation |
 | View state | `ui/GrafikViewModel.kt`, `ui/UiState.kt` | State, orchestration, schedule refresh and sync events |
@@ -116,7 +116,8 @@ Completed in the current implementation:
 
 Current next task:
 - Share Center is implemented with contextual URLs and local QR generation; unit tests and debug build passed CI on `main` commit `fa76ca6`.
-- Next port the web ICS export and print action.
+- ICS export is implemented for the selected brigade and full year, including personal shift overrides, night shifts crossing midnight and all-day vacation events. Unit tests and debug build passed CI on `main` commit `40c88a6`.
+- Next port printing of the currently selected view.
 
 No release is implied by these merges.
 
