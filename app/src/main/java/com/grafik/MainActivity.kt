@@ -492,6 +492,37 @@ private fun EditModeChooserDialog(
     )
 }
 
+@Composable
+fun ExportCenterDialog(
+    state: com.grafik.ui.UiState,
+    onExportIcs: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val lang = state.language
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(I18n.t(lang, "exportCenterTitle")) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(I18n.t(lang, "exportIcsDesc"))
+                Text(
+                    "${I18n.t(lang, "brigade")} ${state.brigade.id} · ${state.year}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = onExportIcs) {
+                Text(I18n.t(lang, "exportIcsTitle"))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(I18n.t(lang, "close")) }
+        },
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShareAppDialog(state: com.grafik.ui.UiState, onDismiss: () -> Unit) {
