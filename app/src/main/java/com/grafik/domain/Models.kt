@@ -55,10 +55,13 @@ data class Holiday(
 data class OvertimeEntry(
     val beforeHours: Double? = null,
     val afterHours: Double? = null,
-    /** Suggested or chosen rate: 50, 100, or 200 */
-    val ratePercent: Int = 50,
+    /** Hours worked on a factory-free day without adding a full shift. */
+    val weekendHours: Double? = null,
 ) {
-    val hasAny: Boolean get() = (beforeHours ?: 0.0) > 0 || (afterHours ?: 0.0) > 0
+    val hasAny: Boolean
+        get() = (beforeHours ?: 0.0) > 0 ||
+            (afterHours ?: 0.0) > 0 ||
+            (weekendHours ?: 0.0) > 0
 }
 
 data class PersonalData(
@@ -69,6 +72,8 @@ data class PersonalData(
     val vacationLimits: Map<String, Int> = mapOf(
         "A" to 26, "B" to 26, "C" to 26, "D" to 26
     ),
+    /** Vacation days already used before tracking began, per brigade. */
+    val vacationPreUsed: Map<String, Int> = emptyMap(),
     /** Hours before shift start to notify (0 = off) */
     val notifyLeadHours: Int = 1,
     val notificationsEnabled: Boolean = true,
