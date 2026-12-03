@@ -115,7 +115,8 @@ Completed in the current implementation:
 - Detailed rules and module boundaries: [SCHEDULE_LOGIC.md](SCHEDULE_LOGIC.md).
 
 Current next task:
-- Port the web Share Center. Contextual links and local QR generation are now implemented; verify CI, then continue with ICS export and printing.
+- Share Center is implemented with contextual URLs and local QR generation; unit tests and debug build passed CI on `main` commit `fa76ca6`.
+- Next port the web ICS export and print action.
 
 No release is implied by these merges.
 
