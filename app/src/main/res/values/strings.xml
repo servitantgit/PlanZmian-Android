@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Grafik</string>
+    <string name="app_name">PlanZmian</string>
 
     <string name="widget_day_name">Поточна зміна</string>
     <string name="widget_day_desc">Статус та деталі сьогоднішньої зміни</string>

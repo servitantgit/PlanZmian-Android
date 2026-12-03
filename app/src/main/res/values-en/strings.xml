@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Grafik</string>
+    <string name="app_name">PlanZmian</string>
 
     <string name="widget_day_name">Current shift</string>
-    <string name="widget_day_desc">Status and details of today\'s shift</string>
+    <string name="widget_day_desc">Status and details of today's shift</string>
 
     <string name="widget_shift_name">Shift &amp; timer</string>
     <string name="widget_shift_desc">Current shift info with interval</string>

@@ -22,6 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Grafik"
+rootProject.name = "PlanZmian"
 include(":app")
-
