@@ -498,10 +498,7 @@ private fun EditModeChooserDialog(
         },
         confirmButton = {},
         dismissButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = onPrint) { Text(I18n.t(lang, "printCurrentTitle")) }
-                TextButton(onClick = onDismiss) { Text(I18n.t(lang, "close")) }
-            }
+            TextButton(onClick = onDismiss) { Text(I18n.t(lang, "close")) }
         },
     )
 }
@@ -570,7 +567,10 @@ fun ExportCenterDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(I18n.t(lang, "close")) }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = onPrint) { Text(I18n.t(lang, "printCurrentTitle")) }
+                TextButton(onClick = onDismiss) { Text(I18n.t(lang, "close")) }
+            }
         },
     )
 }
