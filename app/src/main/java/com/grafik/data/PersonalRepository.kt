@@ -75,7 +75,14 @@ class PersonalRepository(private val context: Context) {
     // If a widget starts showing the vacation quota, flip this back to true.
     suspend fun setVacationLimit(brigade: Brigade, limit: Int) {
         update(refreshWidgets = false) { data ->
-            data.copy(vacationLimits = data.vacationLimits + (brigade.id to limit.coerceIn(0, 60)))
+            data.copy(vacationLimits = data.vacationLimits + (brigade.id to limit.coerceAtLeast(0)))
+        }
+    }
+
+    suspend fun setVacationPreUsed(brigade: Brigade, days: Int) {
+        update(refreshWidgets = false) { data ->
+            val limit = data.vacationLimits[brigade.id] ?: 26
+            data.copy(vacationPreUsed = data.vacationPreUsed + (brigade.id to days.coerceIn(0, limit.coerceAtLeast(0))))
         }
     }
 
