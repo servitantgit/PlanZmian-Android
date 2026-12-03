@@ -19,7 +19,7 @@ Source root: `app/src/main/java/com/grafik/`
 | Area | Main files | Responsibility |
 |---|---|---|
 | Entry point | `MainActivity.kt` | Android activity and Compose app entry |
-| Domain | `domain/Models.kt`, `ScheduleEngine.kt`, `HandoffLogic.kt`, `Holidays.kt`, `domain/schedule/ShiftResolver.kt`, `domain/vacation/VacationCalculator.kt`, `domain/overtime/OvertimeCalculator.kt`, `domain/export/IcsExporter.kt`, `ui/export/SchedulePrintHtml.kt` | Small `ScheduleEngine` facade over pure shift, vacation and overtime rules; see [SCHEDULE_LOGIC.md](SCHEDULE_LOGIC.md) |
+| Domain | `domain/Models.kt`, `ScheduleEngine.kt`, `HandoffLogic.kt`, `Holidays.kt`, `domain/schedule/ShiftResolver.kt`, `domain/vacation/VacationCalculator.kt`, `domain/overtime/OvertimeCalculator.kt`, `domain/export/IcsExporter.kt` | Small `ScheduleEngine` facade over pure shift, vacation and overtime rules; see [SCHEDULE_LOGIC.md](SCHEDULE_LOGIC.md) |
 | Factory schedule data | `data/Schedule2026.kt`, `FactoryScheduleCatalog.kt`, `RemoteScheduleRepository.kt` | Bundled fallback, validated year catalog, remote API/cache |
 | Personal data | `data/PersonalRepository.kt`, `data/PersonalDataJson.kt` | Preferences DataStore and personal JSON validation |
 | View state | `ui/GrafikViewModel.kt`, `ui/UiState.kt` | State, orchestration, schedule refresh and sync events |
@@ -72,6 +72,7 @@ Detailed storage and backup scope: [PERSONAL_DATA_AND_BACKUP.md](PERSONAL_DATA_A
 - Remote factory schedule refresh and offline fallback.
 - In-app stable GitHub Release update check.
 - Contextual Share Center with links matching the web URL parameters and locally generated QR for the web app.
+- ICS calendar export for the selected brigade and year.
 
 This is a source-based inventory, not a promise that every device-specific path has been manually verified.
 
@@ -115,9 +116,9 @@ Completed in the current implementation:
 - Detailed rules and module boundaries: [SCHEDULE_LOGIC.md](SCHEDULE_LOGIC.md).
 
 Current next task:
-- Contextual Share Center, ICS export and current-view printing are implemented; unit tests and debug build passed CI on `main` commit `e347acf`.
+- Contextual Share Center and ICS calendar export are implemented. Current-view printing has been removed as unnecessary for the Android app.
 - Notifications, widgets and UI review is underway. The demonstration-only privacy mode has been removed from the Android app; notification timing and the remaining UI review are still to be checked before manual device verification.
-- Export/print details: [EXPORT_AND_PRINT.md](EXPORT_AND_PRINT.md).
+- ICS export details: [EXPORT.md](EXPORT.md).
 
 No release is implied by these merges.
 
@@ -130,7 +131,7 @@ Maintain this order and update statuses as work is completed:
 3. Remove hardcoded-year assumptions and verify planned-hours calculations — addressed in PR #3; continue to check future-year behavior when relevant.
 4. Protect personal data from destructive read errors and validate backups — done; PR #4 merged to `main`, merge CI successful.
 5. Align overtime, vacation and shift logic with the web PlanZmian reference — implemented; CI green on `main` commit `c3d9301`, manual device verification pending.
-6. Port confirmed web capabilities: contextual sharing/QR, ICS export and printing — implemented; CI green on `main` commit `e347acf`. The web README also mentions search and Ctrl-click brigade comparison, but neither implementation was found in the current web JavaScript source; do not treat those README claims as a specification until verified.
+6. Port confirmed web capabilities: contextual sharing/QR and ICS export — implemented; printing intentionally omitted. The web README also mentions search and Ctrl-click brigade comparison, but neither implementation was found in the current web JavaScript source; do not treat those README claims as a specification until verified.
 7. Full regression testing and release, only with user approval.
 
 ## 9. Working agreement
