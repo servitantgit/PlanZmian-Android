@@ -1,0 +1,32 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="110dp"
+    android:height="110dp"
+    android:viewportWidth="110"
+    android:viewportHeight="110">
+    <!-- "today" label -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,16h46v4h-46z" />
+    <!-- today shift box -->
+    <path
+        android:fillColor="#F1C40F"
+        android:pathData="M18,30h32v32h-32z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28,40h8v4h-8z" />
+    <!-- arrow -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M56,42l8,4l-8,4z" />
+    <!-- tomorrow shift box -->
+    <path
+        android:fillColor="#2ECC71"
+        android:pathData="M68,30h30v32h-30z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M78,40h8v4h-8z" />
+    <!-- bottom label -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28,78h54v4h-54z" />
+</vector>

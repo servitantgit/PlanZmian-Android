@@ -1,0 +1,23 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="100dp"
+    android:viewportWidth="200"
+    android:viewportHeight="100">
+    <!-- transparent background -->
+    <!-- 7 colored day boxes -->
+    <path android:fillColor="#F1C40F" android:pathData="M20,40h16v24h-16z" />
+    <path android:fillColor="#2ECC71" android:pathData="M46,40h16v24h-16z" />
+    <path android:fillColor="#3498DB" android:pathData="M72,40h16v24h-16z" />
+    <path android:fillColor="#F1C40F" android:pathData="M98,40h16v24h-16z" />
+    <path android:fillColor="#2ECC71" android:pathData="M124,40h16v24h-16z" />
+    <path android:fillColor="#34495E" android:pathData="M150,40h16v24h-16z" />
+    <path android:fillColor="#34495E" android:pathData="M176,40h16v24h-16z" />
+    <!-- white day labels -->
+    <path android:fillColor="#FFFFFF" android:pathData="M22,22h12v3h-12z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M48,22h12v3h-12z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M74,22h12v3h-12z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M100,22h12v3h-12z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M126,22h12v3h-12z" />
+    <path android:fillColor="#E74C3C" android:pathData="M152,22h12v3h-12z" />
+    <path android:fillColor="#E74C3C" android:pathData="M178,22h12v3h-12z" />
+</vector>
