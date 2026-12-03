@@ -63,8 +63,8 @@ Detailed storage and backup scope: [PERSONAL_DATA_AND_BACKUP.md](PERSONAL_DATA_A
 
 - Dashboard with today's shift and schedule information.
 - Month and year/table schedule views.
-- Vacation tracking and working-day limits.
-- Overtime calculations.
+- Vacation tracking with per-brigade limits, pre-tracking usage, and working-day counting based on effective personal shifts.
+- Overtime breakdown into +50%, +100% and +200% based on actual time, holidays, weekend-hours entries, and extra shifts.
 - Personal notes with auto-save.
 - Shift notifications.
 - Home-screen widgets (day, week, month, shift, handoff).
@@ -101,10 +101,15 @@ Merged work on `main`:
 - Missing-year behavior merged in PR #2. Unknown schedule dates are not treated as days off.
 - Year-dependent initial UI state and unknown result for days-until-free merged in PR #3.
 
-In progress at the time of this update:
-- Personal data integrity and backup protection — merged in PR #4, merge commit `96567ad`; strict JSON validation, safe Drive backup/restore, failure handling, regression tests, and Android backup inclusion rules are now on `main`.
+Completed since the previous documentation update:
+- PR #4 merged as `96567ad`; personal data integrity and backup protection are on `main`, and merge CI passed.
+- Direct-main development workflow and the no-legacy-migration constraint are documented in `AGENT.md`.
 
-No release is implied by these merges or this PR.
+Current work:
+- Porting shift, vacation and overtime behavior into pure domain modules. The new overtime model stores before/after/weekend durations without a manually selected rate; the calculator derives +50/+100/+200 categories. Vacation accounting includes pre-tracking days and uses personal shift overrides.
+- Regression tests are being added with the implementation. CI must be checked against the latest `main` commit before declaring this work complete.
+
+No release is implied by these merges.
 
 ## 8. Agreed implementation roadmap
 
