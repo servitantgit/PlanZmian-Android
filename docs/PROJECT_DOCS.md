@@ -26,8 +26,8 @@ Source root: `app/src/main/java/com/grafik/`
 | Screens/components | `ui/screens/`, `ui/components/`, `ui/ComposeMod.kt`, `ui/share/ShareLinkBuilder.kt` | Compose screens, contextual web links and reusable UI |
 | Localization | `util/I18n.kt` | Ukrainian, English, Polish strings |
 | Google Drive | `sync/GoogleDriveService.kt` | User-triggered app-data backup/restore |
-| Notifications | `notify/ShiftNotifier.kt` | Shift notifications |
-| Widgets | `widget/` | Day/week/month/shift/handoff widgets and refresh helpers |
+| Notifications | `notify/ShiftNotifier.kt`, `notify/ShiftReminderLogic.kt` | Periodic shift reminders, permission checks and deduplication |
+| Widgets | `widget/` | Day/week/month/shift/handoff widgets and refresh helpers; see [NOTIFICATIONS_AND_WIDGETS.md](NOTIFICATIONS_AND_WIDGETS.md) |
 | App updates | `update/UpdateChecker.kt` | Stable GitHub Release lookup and update flow |
 
 Tests are under `app/src/test/java/com/grafik/`. CI is defined in `.github/workflows/ci.yml`; release automation is in `.github/workflows/release.yml`.
@@ -115,10 +115,12 @@ Completed in the current implementation:
 - Regression tests and debug build passed CI on `main` commit `3bde4cc`. Device-level behavior has not yet been verified manually.
 - Detailed rules and module boundaries: [SCHEDULE_LOGIC.md](SCHEDULE_LOGIC.md).
 
-Current next task:
-- Contextual Share Center and ICS calendar export are implemented. Current-view printing has been removed as unnecessary for the Android app.
-- Notification permission handling was audited: app-level notification blocking is checked on every supported Android version, with settings navigation and regression tests. Widget refresh triggers were audited; displayed personal-data changes refresh widgets through the repository, and remote schedule changes plus the periodic worker also refresh them. UI contrast now selects readable foreground colors for shift cells and dashboard cards in both themes. Remaining notification timing/device behavior and manual device verification are pending.
+Current status:
+- Contextual Share Center and ICS calendar export are implemented. Current-view printing is intentionally omitted from the Android app.
+- Notification permission handling, widget refresh triggers and shift-color contrast have been audited and covered by focused regression tests. App-level notification blocking is checked on every supported Android version; settings status refreshes on resume. Displayed personal-data changes refresh widgets through the repository, while remote schedule updates and the periodic worker also refresh them.
+- WorkManager reminder execution is periodic and inexact. Android may defer delivery due to system scheduling and battery management; exact-minute delivery and widget behavior still require manual device verification.
 - ICS export details: [EXPORT.md](EXPORT.md).
+- Notification and widget behavior: [NOTIFICATIONS_AND_WIDGETS.md](NOTIFICATIONS_AND_WIDGETS.md).
 
 No release is implied by these merges.
 
@@ -132,7 +134,8 @@ Maintain this order and update statuses as work is completed:
 4. Protect personal data from destructive read errors and validate backups — done; PR #4 merged to `main`, merge CI successful.
 5. Align overtime, vacation and shift logic with the web PlanZmian reference — implemented; CI green on `main` commit `c3d9301`, manual device verification pending.
 6. Port confirmed web capabilities: contextual sharing/QR and ICS export — implemented; printing intentionally omitted. The web README also mentions search and Ctrl-click brigade comparison, but neither implementation was found in the current web JavaScript source; do not treat those README claims as a specification until verified.
-7. Full regression testing and release, only with user approval.
+7. Notifications, widget refresh and UI contrast audit — code review and regression tests done; device-level behavior and reminder timing remain to be verified manually.
+8. Full regression testing and release, only with user approval.
 
 ## 9. Working agreement
 
