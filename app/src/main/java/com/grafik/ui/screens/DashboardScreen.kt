@@ -207,7 +207,7 @@ fun DashboardScreen(state: UiState) {
             StatCard(
                 title = I18n.t(lang, "vacLeft"),
                 value = if (state.isScheduleAvailable) "${state.vacationLeft}/${state.vacationLimit}" else "—",
-                subtitle = "${state.vacationUsedWorking} ${I18n.t(lang, "workingDays")}",
+                subtitle = if (state.isScheduleAvailable) "${state.vacationUsedWorking} ${I18n.t(lang, "workingDays")}" else null,
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
             StatCard(
