@@ -184,7 +184,9 @@ class PersonalRepository(private val context: Context) {
     }
 
     suspend fun getRawJson(): String? {
-        return context.dataStore.data.first()[keyData]
+        val raw = context.dataStore.data.first()[keyData] ?: return null
+        PersonalDataJson.decode(raw)
+        return raw
     }
 
     suspend fun restoreFromJson(json: String) {
