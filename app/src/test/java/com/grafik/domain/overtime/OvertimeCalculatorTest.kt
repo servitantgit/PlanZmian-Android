@@ -93,4 +93,33 @@ class OvertimeCalculatorTest {
         assertFalse(OvertimeCalculator.isValidBeforeAfterHours(5.5))
     }
 
+    @Test
+    fun sundayDoesNotChangeNormalFourBrigadeDayAndNightRates() {
+        val sunday = LocalDate.of(2026, 1, 4)
+        assertEquals(
+            OvertimeBreakdown(h50 = 2.0),
+            OvertimeCalculator.categorize(sunday, ShiftType.MORNING, OvertimePosition.AFTER, 2.0, false),
+        )
+        assertEquals(
+            OvertimeBreakdown(h100 = 1.0),
+            OvertimeCalculator.categorize(sunday, ShiftType.AFTERNOON, OvertimePosition.AFTER, 1.0, false),
+        )
+    }
+
+    @Test
+    fun addedShiftOnSaturdayDoesNotCreateAutomaticOvertime() {
+        val saturday = LocalDate.of(2026, 1, 3)
+        assertEquals(
+            OvertimeBreakdown(),
+            OvertimeCalculator.forDay(saturday, ShiftType.FREE, ShiftType.MORNING, false, null, false),
+        )
+    }
+
+    @Test
+    fun zeroAndInvalidDurationsProduceNoOvertime() {
+        val date = LocalDate.of(2026, 3, 4)
+        assertEquals(OvertimeBreakdown(), OvertimeCalculator.categorize(date, ShiftType.MORNING, OvertimePosition.AFTER, 0.0, false))
+        assertEquals(OvertimeBreakdown(), OvertimeCalculator.categorize(date, ShiftType.MORNING, OvertimePosition.AFTER, Double.NaN, false))
+    }
+
 }
