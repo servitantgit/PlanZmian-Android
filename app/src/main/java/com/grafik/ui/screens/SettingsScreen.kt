@@ -1,11 +1,16 @@
 package com.grafik.ui.screens
 
+import android.Manifest
 import android.content.Context
+import android.os.Build
 import android.content.Intent
 import android.media.Ringtone
 import android.media.RingtoneManager
 import android.net.Uri
 import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -81,6 +86,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import com.grafik.domain.Brigade
+import com.grafik.notify.ShiftNotifier
 import com.grafik.domain.Country
 import com.grafik.domain.ShiftType
 import com.grafik.ui.GrafikViewModel
@@ -369,6 +375,46 @@ private fun NotificationSettings(state: UiState, vm: GrafikViewModel) {
     val selectedSound = state.personal.notificationSound
     val vibrate = state.personal.notificationVibration
 
+    var permissionAction by remember { mutableStateOf<String?>(null) }
+
+    fun sendTestNotification() {
+        ShiftNotifier.show(
+            context = context,
+            title = I18n.t(lang, "notificationTestTitle"),
+            body = I18n.t(lang, "notificationTestBody"),
+            id = 3001,
+            sound = selectedSound,
+            vibrate = vibrate,
+            language = lang,
+        )
+        Toast.makeText(context, I18n.t(lang, "notificationTestSent"), Toast.LENGTH_SHORT).show()
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(RequestPermission()) { granted ->
+        val action = permissionAction
+        permissionAction = null
+        if (granted) {
+            when (action) {
+                "enable" -> vm.setNotificationsEnabled(true)
+                "test" -> sendTestNotification()
+            }
+        } else {
+            if (action == "enable") vm.setNotificationsEnabled(false)
+            Toast.makeText(context, I18n.t(lang, "notificationPermissionDenied"), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    fun runNotificationAction(action: String) {
+        if (ShiftNotifier.canPostNotifications(context)) {
+            if (action == "enable") vm.setNotificationsEnabled(true) else sendTestNotification()
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            permissionAction = action
+            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            Toast.makeText(context, I18n.t(lang, "notificationPermissionDenied"), Toast.LENGTH_LONG).show()
+        }
+    }
+
     val tones = remember { mutableStateListOf<ToneItem>() }
     LaunchedEffect(lang) {
         val specials = listOf(
@@ -413,7 +459,22 @@ private fun NotificationSettings(state: UiState, vm: GrafikViewModel) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(I18n.t(lang, "enableNotif"), fontWeight = FontWeight.Bold)
-        Switch(checked = state.personal.notificationsEnabled, onCheckedChange = { vm.setNotificationsEnabled(it) })
+        Switch(
+            checked = state.personal.notificationsEnabled,
+            onCheckedChange = { enabled ->
+                if (enabled) runNotificationAction("enable") else vm.setNotificationsEnabled(false)
+            },
+        )
+    }
+    if (state.personal.notificationsEnabled && !ShiftNotifier.canPostNotifications(context)) {
+        Text(
+            I18n.t(lang, "notificationPermissionMissing"),
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+    Button(onClick = { runNotificationAction("test") }) {
+        Text(I18n.t(lang, "notificationTestButton"))
     }
 
     Text(I18n.t(lang, "notifyLeadTime"), style = MaterialTheme.typography.titleSmall)
