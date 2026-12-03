@@ -15,7 +15,7 @@ enum class ShiftType(val code: String, val emoji: String) {
             "P" -> AFTERNOON
             "N" -> NIGHT
             "U" -> VACATION
-            else -> FREE
+            else -> UNKNOWN
         }
     }
 
