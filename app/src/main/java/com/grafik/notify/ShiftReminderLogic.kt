@@ -17,6 +17,6 @@ object ShiftReminderLogic {
         return !now.isBefore(reminderAt) && now.isBefore(reminderAt.plusMinutes(WINDOW_MINUTES))
     }
 
-    fun notificationKey(date: LocalDate, brigadeId: String, leadHours: Int): String =
-        "sent_${date}_${brigadeId}_${leadHours}"
+    fun notificationKey(date: LocalDate, brigadeId: String, leadHours: Int, shiftStartHour: Int): String =
+        "sent_${date}_${brigadeId}_${leadHours}_${shiftStartHour}"
 }
