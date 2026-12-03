@@ -165,35 +165,37 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
     /** Save the current overtime editor values to the selected day and exit overtime edit mode. */
     fun finishOvertimeEditMode() {
         val day = selectedDay.value
-        if (day != null) {
-            viewModelScope.launch {
-                val s = state.value
-                val factoryFree = ScheduleEngine.factoryShift(s.year, s.month, day, s.brigade) == com.grafik.domain.ShiftType.FREE
-                val before = otDefaultBefore.value
-                val after = otDefaultAfter.value
-                val weekend = otDefaultWeekend.value
-                val valid = if (factoryFree) {
-                    OvertimeCalculator.isValidWeekendHours(weekend)
-                } else {
-                    OvertimeCalculator.isValidBeforeAfterHours(before) &&
-                        OvertimeCalculator.isValidBeforeAfterHours(after)
-                }
-                if (!valid) {
-                    _syncEvents.emit(SyncEvent.ShowMessage("overtimeInvalid"))
-                    return@launch
-                }
-                val entry = if (factoryFree) {
-                    if ((weekend ?: 0.0) > 0.0) {
-                        repo.setCustomShift(s.year, s.month, day, s.brigade, null)
-                    }
-                    OvertimeEntry(weekendHours = weekend)
-                } else {
-                    OvertimeEntry(before, after)
-                }
-                repo.setOvertime(s.year, s.month, day, s.brigade, entry.takeIf { it.hasAny })
-            }
+        if (day == null) {
+            isOvertimeEditMode.value = false
+            return
         }
-        isOvertimeEditMode.value = false
+        viewModelScope.launch {
+            val s = state.value
+            val factoryFree = ScheduleEngine.factoryShift(s.year, s.month, day, s.brigade) == com.grafik.domain.ShiftType.FREE
+            val before = otDefaultBefore.value
+            val after = otDefaultAfter.value
+            val weekend = otDefaultWeekend.value
+            val valid = if (factoryFree) {
+                OvertimeCalculator.isValidWeekendHours(weekend)
+            } else {
+                OvertimeCalculator.isValidBeforeAfterHours(before) &&
+                    OvertimeCalculator.isValidBeforeAfterHours(after)
+            }
+            if (!valid) {
+                _syncEvents.emit(SyncEvent.ShowMessage("overtimeInvalid"))
+                return@launch
+            }
+            val entry = if (factoryFree) {
+                if ((weekend ?: 0.0) > 0.0) {
+                    repo.setCustomShift(s.year, s.month, day, s.brigade, null)
+                }
+                OvertimeEntry(weekendHours = weekend)
+            } else {
+                OvertimeEntry(before, after)
+            }
+            repo.setOvertime(s.year, s.month, day, s.brigade, entry.takeIf { it.hasAny })
+            isOvertimeEditMode.value = false
+        }
     }
 
     /** Select the shift code used by the paint brush: "R"/"P"/"N", "" (day off), "U" (vacation) or "RESET". */
