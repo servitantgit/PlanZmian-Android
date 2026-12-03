@@ -123,8 +123,8 @@ Maintain this order and update statuses as work is completed:
 2. Missing-year handling; unknown schedule is not a free day — done.
 3. Remove hardcoded-year assumptions and verify planned-hours calculations — addressed in PR #3; continue to check future-year behavior when relevant.
 4. Protect personal data from destructive read errors and validate backups — done; PR #4 merged to `main`, merge CI successful.
-5. Align overtime, vacation and shift logic with the web PlanZmian reference — in progress.
-6. Port remaining web capabilities, then improve notifications, widgets and UI.
+5. Align overtime, vacation and shift logic with the web PlanZmian reference — implemented; CI green on `main` commit `c3d9301`, manual device verification pending.
+6. Port remaining web capabilities: schedule search, brigade comparison, contextual sharing/QR, ICS export and printing. Then improve notifications, widgets and UI.
 7. Full regression testing and release, only with user approval.
 
 ## 9. Working agreement
