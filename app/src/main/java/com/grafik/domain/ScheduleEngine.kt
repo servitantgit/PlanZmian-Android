@@ -1,12 +1,17 @@
 package com.grafik.domain
 
 import com.grafik.data.FactoryScheduleCatalog
+import com.grafik.domain.overtime.OvertimeBreakdown
+import com.grafik.domain.overtime.OvertimeCalculator
+import com.grafik.domain.schedule.ShiftResolver
+import com.grafik.domain.vacation.VacationCalculator
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 
 /**
- * Resolves factory + personal shifts for a given day (mirrors core.js getShiftAt logic).
+ * Facade for domain calculations. Detailed shift, vacation and overtime rules
+ * live in independent pure modules so they can be tested without Compose.
  */
 object ScheduleEngine {
 
@@ -14,12 +19,25 @@ object ScheduleEngine {
 
     fun factoryShift(year: Int, month: Int, day: Int, brigade: Brigade): ShiftType {
         val code = FactoryScheduleCatalog.shiftAt(year, month, day, brigade) ?: return ShiftType.UNKNOWN
-        return ShiftType.fromCode(code)
+        return ShiftResolver.fromCode(code)
     }
 
-    fun isVacation(data: PersonalData, year: Int, month: Int, day: Int, brigade: Brigade): Boolean {
-        val key = dayKey(year, month, day)
-        return data.vacations[brigade.id]?.contains(key) == true
+    fun isVacation(data: PersonalData, year: Int, month: Int, day: Int, brigade: Brigade): Boolean =
+        data.vacations[brigade.id]?.contains(dayKey(year, month, day)) == true
+
+    /** The shift underneath a vacation marker, including a personal override. */
+    fun scheduledShift(
+        data: PersonalData,
+        year: Int,
+        month: Int,
+        day: Int,
+        brigade: Brigade,
+    ): ShiftType {
+        val key = dayKey(year, month, day) + "-" + brigade.id
+        return ShiftResolver.withoutVacation(
+            factory = factoryShift(year, month, day, brigade),
+            personalOverride = data.customShifts[key],
+        )
     }
 
     fun effectiveShift(
@@ -28,13 +46,11 @@ object ScheduleEngine {
         month: Int,
         day: Int,
         brigade: Brigade,
-    ): ShiftType {
-        if (isVacation(data, year, month, day, brigade)) return ShiftType.VACATION
-        val customKey = "${dayKey(year, month, day)}-${brigade.id}"
-        val custom = data.customShifts[customKey]
-        if (custom != null) return ShiftType.fromCode(custom)
-        return factoryShift(year, month, day, brigade)
-    }
+    ): ShiftType = ShiftResolver.effective(
+        factory = factoryShift(year, month, day, brigade),
+        personalOverride = data.customShifts[dayKey(year, month, day) + "-" + brigade.id],
+        isVacation = isVacation(data, year, month, day, brigade),
+    )
 
     fun dayInfo(
         data: PersonalData,
@@ -44,15 +60,14 @@ object ScheduleEngine {
         brigade: Brigade,
     ): DayInfo {
         val factory = factoryShift(year, month, day, brigade)
-        val vac = isVacation(data, year, month, day, brigade)
+        val vacation = isVacation(data, year, month, day, brigade)
         val effective = effectiveShift(data, year, month, day, brigade)
         val note = data.notes[dayKey(year, month, day)]
-        val ot = data.overtimes[otKey(year, month, day, brigade.id)]
+        val overtime = data.overtimes[otKey(year, month, day, brigade.id)]
         val holiday = Holidays.get(year, month, day, data.country)
-        return DayInfo(year, month, day, brigade, factory, effective, vac, note, ot, holiday)
+        return DayInfo(year, month, day, brigade, factory, effective, vacation, note, overtime, holiday)
     }
 
-    /** True if [year]-[month]-[day] is a public holiday for the configured country. */
     fun isHoliday(data: PersonalData, year: Int, month: Int, day: Int): Boolean =
         Holidays.isHoliday(year, month, day, data.country)
 
@@ -61,51 +76,40 @@ object ScheduleEngine {
     fun plannedHours(year: Int, month: Int, brigade: Brigade): Int =
         FactoryScheduleCatalog.plannedHours(year, month, brigade) ?: 0
 
-    /** Calendar days marked as vacation in [year]. */
-    fun vacationDaysUsed(data: PersonalData, year: Int, brigade: Brigade): Int {
-        val list = data.vacations[brigade.id] ?: return 0
-        return list.count { it.startsWith("$year-") }
-    }
-
-    /**
-     * Working-day equivalent of vacation: counts only days that would have been
-     * a factory working shift (R/P/N), not free days. Closer to HR vacation quota.
-     */
-    fun vacationWorkingDaysUsed(data: PersonalData, year: Int, brigade: Brigade): Int {
-        val list = data.vacations[brigade.id] ?: return 0
-        var n = 0
-        for (key in list) {
-            if (!key.startsWith("$year-")) continue
-            val parts = key.split("-")
-            if (parts.size < 3) continue
-            val m = parts[1].toIntOrNull() ?: continue
-            val d = parts[2].toIntOrNull() ?: continue
-            val factory = factoryShift(year, m, d, brigade)
-            if (factory.isWorking) n++
+    /** Calendar vacation days on factory working shifts, excluding pre-tracking use. */
+    fun vacationWorkingDaysUsed(data: PersonalData, year: Int, brigade: Brigade): Int =
+        VacationCalculator.calendarWorkingDaysUsed(data, year, brigade) { date ->
+            factoryShift(date.year, date.monthValue, date.dayOfMonth, brigade)
         }
-        return n
-    }
+
+    fun vacationPreUsed(data: PersonalData, brigade: Brigade): Int =
+        VacationCalculator.preUsed(data, brigade)
+
+    fun vacationTotalUsed(data: PersonalData, year: Int, brigade: Brigade): Int =
+        VacationCalculator.totalUsed(data, year, brigade) { date ->
+            factoryShift(date.year, date.monthValue, date.dayOfMonth, brigade)
+        }
 
     fun vacationLimit(data: PersonalData, brigade: Brigade): Int =
-        data.vacationLimits[brigade.id] ?: 26
+        VacationCalculator.limit(data, brigade)
 
-    fun vacationRemaining(data: PersonalData, year: Int, brigade: Brigade): Int {
-        val limit = vacationLimit(data, brigade)
-        return (limit - vacationWorkingDaysUsed(data, year, brigade)).coerceAtLeast(0)
-    }
+    fun vacationRemaining(data: PersonalData, year: Int, brigade: Brigade): Int =
+        VacationCalculator.remaining(data, year, brigade) { date ->
+            factoryShift(date.year, date.monthValue, date.dayOfMonth, brigade)
+        }
 
-    /** True if adding one more vacation day would exceed limit (working-day basis). */
     fun wouldExceedVacationLimit(
         data: PersonalData,
         year: Int,
         month: Int,
         day: Int,
         brigade: Brigade,
-    ): Boolean {
-        if (isVacation(data, year, month, day, brigade)) return false // removing
-        val factory = factoryShift(year, month, day, brigade)
-        if (!factory.isWorking) return false // free day doesn't count toward quota
-        return vacationRemaining(data, year, brigade) <= 0
+    ): Boolean = VacationCalculator.wouldExceedLimit(
+        data,
+        LocalDate.of(year, month, day),
+        brigade,
+    ) { date ->
+        factoryShift(date.year, date.monthValue, date.dayOfMonth, brigade)
     }
 
     fun nextShiftDay(
@@ -114,24 +118,25 @@ object ScheduleEngine {
         from: LocalDate = LocalDate.now(),
         maxLookahead: Int = 60,
     ): LocalDate? {
-        var d = from
+        var date = from
         repeat(maxLookahead) {
-            val info = dayInfo(data, d.year, d.monthValue, d.dayOfMonth, brigade)
-            if (info.effectiveShift.isWorking) return d
-            d = d.plusDays(1)
+            if (effectiveShift(data, date.year, date.monthValue, date.dayOfMonth, brigade).isWorking) {
+                return date
+            }
+            date = date.plusDays(1)
         }
         return null
     }
 
     fun daysUntilFree(data: PersonalData, brigade: Brigade, from: LocalDate = LocalDate.now()): Int? {
-        var d = from
+        var date = from
         var count = 0
         repeat(40) {
-            val info = dayInfo(data, d.year, d.monthValue, d.dayOfMonth, brigade)
-            if (info.effectiveShift == ShiftType.UNKNOWN) return null
-            if (!info.effectiveShift.isWorking) return count
+            val shift = effectiveShift(data, date.year, date.monthValue, date.dayOfMonth, brigade)
+            if (shift == ShiftType.UNKNOWN) return null
+            if (!shift.isWorking) return count
             count++
-            d = d.plusDays(1)
+            date = date.plusDays(1)
         }
         return count
     }
@@ -139,33 +144,46 @@ object ScheduleEngine {
     fun todayInfo(data: PersonalData, brigade: Brigade, today: LocalDate = LocalDate.now()): DayInfo =
         dayInfo(data, today.year, today.monthValue, today.dayOfMonth, brigade)
 
-    fun monthOvertimeTotal(data: PersonalData, year: Int, month: Int, brigade: Brigade): Double {
-        var total = 0.0
-        val days = daysInMonth(year, month)
-        for (d in 1..days) {
-            val key = otKey(year, month, d, brigade.id)
-            data.overtimes[key]?.let {
-                total += OvertimeLogic.totalHours(it)
-            }
+    fun overtimeBreakdown(
+        data: PersonalData,
+        year: Int,
+        month: Int,
+        day: Int,
+        brigade: Brigade,
+    ): OvertimeBreakdown {
+        val date = LocalDate.of(year, month, day)
+        return OvertimeCalculator.forDay(
+            date = date,
+            factoryShift = factoryShift(year, month, day, brigade),
+            scheduledShift = scheduledShift(data, year, month, day, brigade),
+            isVacation = isVacation(data, year, month, day, brigade),
+            entry = data.overtimes[otKey(year, month, day, brigade.id)],
+            isHoliday = isHoliday(data, year, month, day),
+        )
+    }
+
+    fun monthOvertimeBreakdown(data: PersonalData, year: Int, month: Int, brigade: Brigade): OvertimeBreakdown {
+        var total = OvertimeBreakdown()
+        for (day in 1..daysInMonth(year, month)) {
+            total += overtimeBreakdown(data, year, month, day, brigade)
         }
         return total
     }
 
-    fun yearOvertimeTotal(data: PersonalData, year: Int, brigade: Brigade): Double {
-        var total = 0.0
-        for (m in 1..12) {
-            total += monthOvertimeTotal(data, year, m, brigade)
-        }
+    fun monthOvertimeTotal(data: PersonalData, year: Int, month: Int, brigade: Brigade): Double =
+        monthOvertimeBreakdown(data, year, month, brigade).totalHours
+
+    fun yearOvertimeBreakdown(data: PersonalData, year: Int, brigade: Brigade): OvertimeBreakdown {
+        var total = OvertimeBreakdown()
+        for (month in 1..12) total += monthOvertimeBreakdown(data, year, month, brigade)
         return total
     }
 
-    fun yearPlannedHours(year: Int, brigade: Brigade): Int {
-        var total = 0
-        for (m in 1..12) {
-            total += plannedHours(year, m, brigade)
-        }
-        return total
-    }
+    fun yearOvertimeTotal(data: PersonalData, year: Int, brigade: Brigade): Double =
+        yearOvertimeBreakdown(data, year, brigade).totalHours
+
+    fun yearPlannedHours(year: Int, brigade: Brigade): Int =
+        (1..12).sumOf { month -> plannedHours(year, month, brigade) }
 
     fun isSunday(year: Int, month: Int, day: Int): Boolean =
         LocalDate.of(year, month, day).dayOfWeek == DayOfWeek.SUNDAY
