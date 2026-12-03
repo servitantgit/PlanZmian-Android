@@ -196,14 +196,14 @@ private fun TableCell(state: UiState, info: DayInfo, isToday: Boolean, todayColo
             fontWeight = FontWeight.Bold
         )
         
-        if (info.isVacation && skin != "FULL_FILL" && !isPrivacy) {
+        if (info.isVacation && skin != "FULL_FILL") {
             Box(Modifier.align(Alignment.BottomEnd).size(4.dp).background(baseColor, CircleShape))
         }
 
         val overtime = ScheduleEngine.overtimeBreakdown(
             state.personal, info.year, info.month, info.day, info.brigade
         )
-        if (overtime.totalHours > 0.0 && !isPrivacy) {
+        if (overtime.totalHours > 0.0) {
             Box(
                 Modifier
                     .align(Alignment.TopEnd)

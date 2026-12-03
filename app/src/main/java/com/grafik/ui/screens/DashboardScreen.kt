@@ -188,7 +188,7 @@ fun DashboardScreen(state: UiState) {
                         val overtime = ScheduleEngine.overtimeBreakdown(
                             personal, date.year, date.monthValue, date.dayOfMonth, brigade
                         )
-                        if (overtime.totalHours > 0.0 && !isPrivacy) {
+                        if (overtime.totalHours > 0.0) {
                             Box(
                                 Modifier
                                     .align(Alignment.TopEnd)
@@ -236,7 +236,7 @@ fun DashboardScreen(state: UiState) {
             )
         }
 
-        if (!today.note.isNullOrBlank() && !isPrivacy) {
+        if (!today.note.isNullOrBlank()) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),

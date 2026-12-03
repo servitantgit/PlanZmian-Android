@@ -316,7 +316,7 @@ private fun DayCell(state: UiState, info: DayInfo, selected: Boolean, onClick: (
             Box(Modifier.align(Alignment.CenterStart).fillMaxHeight().width(4.dp).background(baseColor))
         }
 
-        if (info.holiday != null && !isPrivacy) {
+        if (info.holiday != null) {
             Text(
                 text = info.holiday.emoji,
                 fontSize = 8.sp,
@@ -327,7 +327,7 @@ private fun DayCell(state: UiState, info: DayInfo, selected: Boolean, onClick: (
         val overtime = ScheduleEngine.overtimeBreakdown(
             state.personal, info.year, info.month, info.day, info.brigade
         )
-        if (overtime.totalHours > 0.0 && !isPrivacy) {
+        if (overtime.totalHours > 0.0) {
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
