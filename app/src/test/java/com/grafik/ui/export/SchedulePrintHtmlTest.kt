@@ -14,7 +14,7 @@ class SchedulePrintHtmlTest {
     @Test
     fun monthPrintIncludesSelectedMonthAndShiftRows() {
         val html = SchedulePrintHtml.build(
-            UiState(view = AppView.MONTH, year = 2026, month = 1, brigade = Brigade.A),
+            UiState(view = AppView.MONTH, year = 2026, month = 1, brigade = Brigade.A, language = "en"),
         )
 
         assertTrue(html.contains("<h2>2026-01</h2>"))
