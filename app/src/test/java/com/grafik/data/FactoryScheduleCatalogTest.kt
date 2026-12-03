@@ -3,8 +3,11 @@ package com.grafik.data
 import com.grafik.domain.Brigade
 import com.grafik.domain.ScheduleEngine
 import com.grafik.domain.ShiftType
+import com.grafik.domain.PersonalData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import java.time.YearMonth
 
@@ -28,6 +31,7 @@ class FactoryScheduleCatalogTest {
             mapOf(year to FactoryScheduleYear(year, 1, shifts, hours))
         )
 
+        assertTrue(ScheduleEngine.isScheduleAvailable(year))
         assertEquals(ShiftType.MORNING, ScheduleEngine.factoryShift(year, 1, 1, Brigade.A))
         assertEquals(ShiftType.AFTERNOON, ScheduleEngine.factoryShift(year, 1, 1, Brigade.B))
         assertEquals(ShiftType.NIGHT, ScheduleEngine.factoryShift(year, 1, 1, Brigade.C))
@@ -43,7 +47,27 @@ class FactoryScheduleCatalogTest {
     }
 
     @Test
-    fun missingYearHasNoCatalogEntry() {
-        assertNull(FactoryScheduleCatalog.year(2099))
+    fun missingYearIsUnknownAndNeverPresentedAsDayOff() {
+        val missingYear = 2099
+
+        assertNull(FactoryScheduleCatalog.year(missingYear))
+        assertFalse(ScheduleEngine.isScheduleAvailable(missingYear))
+        assertEquals(ShiftType.UNKNOWN, ScheduleEngine.factoryShift(missingYear, 1, 1, Brigade.A))
+        assertEquals(ShiftType.UNKNOWN, ScheduleEngine.effectiveShift(PersonalData(), missingYear, 1, 1, Brigade.A))
+        assertEquals(0, ScheduleEngine.plannedHours(missingYear, 1, Brigade.A))
+    }
+
+    @Test
+    fun invalidDateInAvailableYearIsUnknownNotFree() {
+        assertTrue(ScheduleEngine.isScheduleAvailable(2027))
+        assertEquals(ShiftType.UNKNOWN, ScheduleEngine.factoryShift(2027, 2, 30, Brigade.A))
+    }
+
+    @Test
+    fun personalCustomShiftStillWorksWithoutFactorySchedule() {
+        val personal = PersonalData(customShifts = mapOf("2099-1-1-A" to "R"))
+
+        assertEquals(ShiftType.UNKNOWN, ScheduleEngine.factoryShift(2099, 1, 1, Brigade.A))
+        assertEquals(ShiftType.MORNING, ScheduleEngine.effectiveShift(personal, 2099, 1, 1, Brigade.A))
     }
 }

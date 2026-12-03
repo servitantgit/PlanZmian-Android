@@ -48,6 +48,15 @@ fun TableScreen(state: UiState) {
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(bottom = 12.dp)
         )
+        if (!state.isScheduleAvailable) {
+            Text(
+                text = I18n.t(lang, "noSchedule"),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
 
         val months = if (state.isYearMode) (1..12).toList() else listOf(state.month)
 

@@ -45,6 +45,7 @@ data class UiState(
     val vacationUsedWorking: Int get() = ScheduleEngine.vacationWorkingDaysUsed(personal, year, brigade)
     val vacationLimit: Int get() = ScheduleEngine.vacationLimit(personal, brigade)
     val vacationLeft: Int get() = ScheduleEngine.vacationRemaining(personal, year, brigade)
+    val isScheduleAvailable: Boolean get() = ScheduleEngine.isScheduleAvailable(year)
     val plannedHours: Int get() = ScheduleEngine.plannedHours(year, month, brigade)
     val monthOvertime: Double get() = ScheduleEngine.monthOvertimeTotal(personal, year, month, brigade)
 
@@ -57,6 +58,7 @@ data class UiState(
             ShiftType.NIGHT -> Color(0xFF3498DBL)
             ShiftType.VACATION -> Color(0xFF1ABC9CL)
             ShiftType.FREE -> Color(0xFF34495EL)
+            ShiftType.UNKNOWN -> Color(0xFF7F8C8DL)
         }
     }
 

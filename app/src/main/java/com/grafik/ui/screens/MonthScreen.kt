@@ -81,6 +81,15 @@ fun MonthScreen(state: UiState, vm: GrafikViewModel) {
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(vertical = 16.dp)
                 )
+                if (!state.isScheduleAvailable) {
+                    Text(
+                        text = I18n.t(lang, "noSchedule"),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                }
             }
             items((1..12).toList()) { m ->
                 MonthCalendarBlock(state, m, vm)
@@ -94,6 +103,15 @@ fun MonthScreen(state: UiState, vm: GrafikViewModel) {
                 .padding(12.dp),
         ) {
             MonthHeader(state, vm)
+            if (!state.isScheduleAvailable) {
+                Text(
+                    text = I18n.t(lang, "noSchedule"),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(vertical = 6.dp),
+                )
+            }
             MonthCalendarBlock(state, state.month, vm)
 
             if (state.isEditMode) {
@@ -113,7 +131,7 @@ fun MonthScreen(state: UiState, vm: GrafikViewModel) {
                 else
                     state.getMonthDays(state.month).firstOrNull()
             }
-            if (handoffRef != null) {
+            if (handoffRef != null && state.isScheduleAvailable) {
                 ShiftHandoffFlowCard(
                     state = state,
                     cells = state.handoffFor(handoffRef.year, handoffRef.month, handoffRef.day),
@@ -173,7 +191,7 @@ private fun MonthCalendarBlock(state: UiState, month: Int, vm: GrafikViewModel) 
         }
 
         // Stats summary
-        if (!state.isYearMode || month == 1) {
+        if (state.isScheduleAvailable && (!state.isYearMode || month == 1)) {
             Text(
                 text = "${I18n.t(lang, "vacUsed")}: ${state.vacationUsedWorking}/${state.vacationLimit} " +
                     "(${I18n.t(lang, "workingDays")}) · ${I18n.t(lang, "vacLeft")}: ${state.vacationLeft}",
