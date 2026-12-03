@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.grafik.domain.ScheduleEngine
 import com.grafik.ui.UiState
+import com.grafik.ui.theme.shiftContentColor
 import com.grafik.ui.components.ShiftHandoffFlowCard
 import com.grafik.util.I18n
 import java.time.LocalDate
@@ -152,6 +153,7 @@ fun DashboardScreen(state: UiState) {
                 val info = ScheduleEngine.dayInfo(personal, date.year, date.monthValue, date.dayOfMonth, brigade)
                 val dShift = info.effectiveShift
                 val dayColor = state.shiftColor(dShift)
+                val textColor = shiftContentColor(dayColor)
                 val isToday = i == 0
 
                 Card(
@@ -170,13 +172,13 @@ fun DashboardScreen(state: UiState) {
                                 text = I18n.dayOfWeek(lang, date.dayOfWeek),
                                 fontSize = 10.sp,
                                 fontWeight = if (isToday) FontWeight.ExtraBold else FontWeight.Bold,
-                                color = if (isToday) todayColor else Color.White.copy(alpha = 0.8f)
+                                color = textColor.copy(alpha = if (isToday) 1f else 0.8f)
                             )
                             Text(
                                 text = date.dayOfMonth.toString(),
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = textColor
                             )
                             Text(
                                 text = I18n.shiftCode(dShift.code),

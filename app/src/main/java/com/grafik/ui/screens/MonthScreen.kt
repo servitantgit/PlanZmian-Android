@@ -46,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -58,6 +59,7 @@ import com.grafik.domain.ShiftHours
 import com.grafik.domain.ShiftType
 import com.grafik.domain.overtime.OvertimeBreakdown
 import com.grafik.ui.GrafikViewModel
+import com.grafik.ui.theme.shiftContentColor
 import com.grafik.ui.UiState
 import com.grafik.ui.components.ShiftHandoffFlowCard
 import com.grafik.util.I18n
@@ -296,6 +298,11 @@ private fun DayCell(state: UiState, info: DayInfo, selected: Boolean, onClick: (
         "COLORED_OUTLINE" -> Color.Transparent
         else -> baseColor.copy(alpha = opacity)
     }
+    val textColor = if (skin == "FULL_FILL") {
+        shiftContentColor(background.compositeOver(MaterialTheme.colorScheme.background))
+    } else {
+        baseColor
+    }
 
     Box(
         modifier = Modifier
@@ -351,7 +358,7 @@ private fun DayCell(state: UiState, info: DayInfo, selected: Boolean, onClick: (
                 text = I18n.shiftCode(displayedShift.code),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = if (skin == "FULL_FILL") Color.White else baseColor,
+                color = textColor,
             )
         }
     }

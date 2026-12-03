@@ -2,7 +2,6 @@ package com.grafik.ui.screens
 
 import android.Manifest
 import android.content.Context
-import android.os.Build
 import android.content.Intent
 import android.media.Ringtone
 import android.media.RingtoneManager
@@ -402,6 +401,7 @@ private fun NotificationSettings(state: UiState, vm: GrafikViewModel) {
     val permissionLauncher = rememberLauncherForActivityResult(RequestPermission()) { granted ->
         val action = permissionAction
         permissionAction = null
+        canPostNotifications = ShiftNotifier.canPostNotifications(context)
         if (granted) {
             when (action) {
                 "enable" -> vm.setNotificationsEnabled(true)

@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,6 +34,7 @@ import com.grafik.domain.Brigade
 import com.grafik.domain.DayInfo
 import com.grafik.domain.ScheduleEngine
 import com.grafik.ui.GrafikViewModel
+import com.grafik.ui.theme.shiftContentColor
 import com.grafik.ui.UiState
 import com.grafik.util.I18n
 import java.time.LocalDate
@@ -171,6 +173,11 @@ private fun TableCell(state: UiState, info: DayInfo, isToday: Boolean, todayColo
         "COLORED_OUTLINE" -> Color.Transparent
         else -> baseColor.copy(alpha = opacity)
     }
+    val textColor = if (skin == "FULL_FILL") {
+        shiftContentColor(background.compositeOver(MaterialTheme.colorScheme.background))
+    } else {
+        baseColor
+    }
 
     Box(
         Modifier
@@ -191,7 +198,7 @@ private fun TableCell(state: UiState, info: DayInfo, isToday: Boolean, todayColo
         
         Text(
             text = I18n.shiftCode(displayedShift.code),
-            color = if (skin == "FULL_FILL") Color.White else baseColor,
+            color = textColor,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold
         )

@@ -117,7 +117,7 @@ Completed in the current implementation:
 
 Current next task:
 - Contextual Share Center and ICS calendar export are implemented. Current-view printing has been removed as unnecessary for the Android app.
-- Notification permission handling was audited: app-level notification blocking is checked on every supported Android version, with settings navigation and regression tests. Widget refresh triggers were audited; displayed personal-data changes refresh widgets through the repository, and remote schedule changes plus the periodic worker also refresh them. Remaining notification timing/device behavior and UI review are pending.
+- Notification permission handling was audited: app-level notification blocking is checked on every supported Android version, with settings navigation and regression tests. Widget refresh triggers were audited; displayed personal-data changes refresh widgets through the repository, and remote schedule changes plus the periodic worker also refresh them. UI contrast now selects readable foreground colors for shift cells and dashboard cards in both themes. Remaining notification timing/device behavior and manual device verification are pending.
 - ICS export details: [EXPORT.md](EXPORT.md).
 
 No release is implied by these merges.

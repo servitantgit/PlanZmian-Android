@@ -6,6 +6,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import com.grafik.domain.ShiftType
 
 // Colors based on PWA screenshots
@@ -14,6 +15,9 @@ val ShiftAfternoon = Color(0xFF2ECC71L) // Green
 val ShiftNight = Color(0xFF3498DBL) // Blue
 val ShiftVacation = Color(0xFF1ABC9CL) // Teal
 val ShiftFree = Color(0xFF34495EL) // Gray/Dark
+
+fun shiftContentColor(background: Color): Color =
+    if (background.luminance() > 0.5f) Color(0xFF212121L) else Color.White
 
 fun shiftColor(type: ShiftType): Color = when (type) {
     ShiftType.MORNING -> ShiftMorning
