@@ -110,6 +110,7 @@ dependencies {
 
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.gson)
+    implementation("com.google.zxing:core:3.5.3")
     implementation(libs.androidx.work.runtime.ktx)
 
     testImplementation(libs.junit)
