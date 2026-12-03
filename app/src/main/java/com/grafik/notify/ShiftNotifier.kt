@@ -24,9 +24,9 @@ import com.grafik.data.PersonalRepository
 import com.grafik.domain.ScheduleEngine
 import com.grafik.domain.ShiftHours
 import com.grafik.domain.ShiftType
+import com.grafik.util.I18n
 import com.grafik.widget.WidgetUpdateHelper
 import kotlinx.coroutines.flow.first
-import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -50,16 +50,16 @@ object ShiftNotifier {
     private fun channelId(sound: String, vibrate: Boolean): String =
         CHANNEL_PREFIX + "_" + (sound + "|" + vibrate).hashCode().toUInt().toString(16)
 
-    fun ensureChannel(context: Context, sound: String = "default", vibrate: Boolean = true) {
+    fun ensureChannel(context: Context, sound: String = "default", vibrate: Boolean = true, language: String = "en") {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val mgr = context.getSystemService(NotificationManager::class.java) ?: return
         val uri = soundUri(sound)
         val ch = NotificationChannel(
             channelId(sound, vibrate),
-            "Shift reminders",
+            I18n.t(language, "notificationChannelName"),
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "Reminders before your shift starts"
+            description = I18n.t(language, "notificationChannelDescription")
             setSound(uri, null)
             if (vibrate) {
                 enableVibration(true)
@@ -72,7 +72,6 @@ object ShiftNotifier {
     }
 
     fun schedulePeriodic(context: Context) {
-        ensureChannel(context)
         val req = PeriodicWorkRequestBuilder<ShiftReminderWorker>(15, TimeUnit.MINUTES)
             .build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
@@ -98,9 +97,10 @@ object ShiftNotifier {
         id: Int = 1001,
         sound: String = "default",
         vibrate: Boolean = true,
+        language: String = "en",
     ) {
         if (!canPostNotifications(context)) return
-        ensureChannel(context, sound, vibrate)
+        ensureChannel(context, sound, vibrate, language)
         val intent = Intent(context, MainActivity::class.java)
         val pi = PendingIntent.getActivity(
             context,
