@@ -57,7 +57,10 @@ class RemoteScheduleRepository(context: Context) {
     }
 
     private fun parseYears(root: JsonObject): Map<Int, FactoryScheduleYear> {
+        if (root.get("scheduleId")?.asString != "gillette") return emptyMap()
         val yearsObject = root.getAsJsonObject("years") ?: return emptyMap()
+        val expectedMonths = (1..12).map(Int::toString).toSet()
+        if (yearsObject.entrySet().isEmpty()) return emptyMap()
         val result = mutableMapOf<Int, FactoryScheduleYear>()
         for ((yearKey, rawEntry) in yearsObject.entrySet()) {
             val year = yearKey.toIntOrNull() ?: continue
@@ -65,6 +68,7 @@ class RemoteScheduleRepository(context: Context) {
             val entry = rawEntry.asJsonObject
             val data = entry.getAsJsonObject("data") ?: continue
             val hours = entry.getAsJsonObject("hours") ?: continue
+            if (data.keySet() != expectedMonths || hours.keySet() != expectedMonths) continue
             val shiftsByMonth = mutableMapOf<Int, Map<String, List<String>>>()
             val hoursByMonth = mutableMapOf<Int, Map<String, Int>>()
             var valid = true
@@ -115,7 +119,12 @@ class RemoteScheduleRepository(context: Context) {
                 hoursByMonth[month] = brigadeHours
             }
             if (valid) {
-                val revision = entry.get("revision")?.takeIf { it.isJsonPrimitive }?.asInt ?: 0
+                val revisionElement = entry.get("revision")
+                if (revisionElement == null || !revisionElement.isJsonPrimitive ||
+                    !revisionElement.asJsonPrimitive.isNumber
+                ) continue
+                val revision = revisionElement.asInt
+                if (revision < 0 || revisionElement.asDouble != revision.toDouble()) continue
                 result[year] = FactoryScheduleYear(year, revision, shiftsByMonth, hoursByMonth)
             }
         }
