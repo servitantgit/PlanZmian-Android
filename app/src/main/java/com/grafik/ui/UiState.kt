@@ -45,7 +45,7 @@ data class UiState(
     val vacationUsedWorking: Int get() = ScheduleEngine.vacationWorkingDaysUsed(personal, year, brigade)
     val vacationLimit: Int get() = ScheduleEngine.vacationLimit(personal, brigade)
     val vacationLeft: Int get() = ScheduleEngine.vacationRemaining(personal, year, brigade)
-    val plannedHours: Int get() = ScheduleEngine.plannedHours(month, brigade)
+    val plannedHours: Int get() = ScheduleEngine.plannedHours(year, month, brigade)
     val monthOvertime: Double get() = ScheduleEngine.monthOvertimeTotal(personal, year, month, brigade)
 
     fun shiftColor(type: ShiftType): Color {
