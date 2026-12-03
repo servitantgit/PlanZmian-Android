@@ -1,6 +1,10 @@
 package com.grafik
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.graphics.Bitmap
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -15,6 +19,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -27,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -57,6 +63,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -70,6 +78,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -85,9 +95,12 @@ import com.grafik.ui.screens.FaqScreen
 import com.grafik.ui.screens.MonthScreen
 import com.grafik.ui.screens.SettingsScreen
 import com.grafik.ui.screens.TableScreen
+import com.grafik.ui.share.ShareLinkBuilder
 import com.grafik.ui.theme.GrafikTheme
 import com.grafik.util.I18n
 import com.grafik.widget.publishWidgetPreviews
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -386,7 +399,7 @@ fun GrafikApp(vm: GrafikViewModel) {
                     icon = { Icon(Icons.Default.QuestionMark, null) }
                 )
                 NavigationDrawerItem(
-                    label = { Text(I18n.t(lang, "shareApp")) },
+                    label = { Text(I18n.t(lang, "shareCenterTitle")) },
                     selected = false,
                     onClick = { showShareDialog = true; drawerOpen = false },
                     icon = { Icon(Icons.Default.Share, null) }
@@ -450,30 +463,130 @@ private fun EditModeChooserDialog(
 fun ShareAppDialog(state: com.grafik.ui.UiState, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val lang = state.language
-    val playStoreUrl = "https://play.google.com/store/apps/details?id=com.grafik"
+    val contextUrl = remember(state.view, state.year, state.month, state.selectedDay, state.brigade, state.isYearMode) {
+        ShareLinkBuilder.build(state)
+    }
+    val appUrl = ShareLinkBuilder.BASE_URL
+    var selectedTab by remember { mutableStateOf(1) }
+    val qrBitmap = remember(appUrl) { createQrBitmap(appUrl) }
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(I18n.t(lang, "shareApp")) },
+        title = { Text(I18n.t(lang, "shareCenterTitle")) },
         text = {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(I18n.t(lang, "scanQr"), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-                Text("[ QR CODE ]", modifier = Modifier.padding(32.dp), style = MaterialTheme.typography.headlineLarge)
-                Text(I18n.t(lang, "comingSoon"), style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                TabRow(selectedTabIndex = selectedTab) {
+                    Tab(
+                        selected = selectedTab == 0,
+                        onClick = { selectedTab = 0 },
+                        text = { Text(I18n.t(lang, "shareCurrentView")) },
+                    )
+                    Tab(
+                        selected = selectedTab == 1,
+                        onClick = { selectedTab = 1 },
+                        text = { Text(I18n.t(lang, "shareApplication")) },
+                    )
+                }
+
+                if (selectedTab == 0) {
+                    Text(
+                        I18n.t(lang, "shareContextPreview"),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(contextUrl, style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = {
+                            copyShareValue(context, contextUrl, lang, "shareLinkCopied", "shareLinkFailed")
+                        }) {
+                            Text(I18n.t(lang, "shareCopyCurrentLink"))
+                        }
+                        TextButton(onClick = {
+                            shareShareValue(context, contextUrl, lang, I18n.t(lang, "shareCurrentView"))
+                        }) {
+                            Text(I18n.t(lang, "shareAppShare"))
+                        }
+                    }
+                } else {
+                    if (qrBitmap != null) {
+                        Image(
+                            bitmap = qrBitmap.asImageBitmap(),
+                            contentDescription = I18n.t(lang, "shareApplication"),
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .size(220.dp)
+                                .background(Color.White)
+                                .padding(8.dp),
+                        )
+                    } else {
+                        Text(I18n.t(lang, "shareAppQrError"), color = MaterialTheme.colorScheme.error)
+                    }
+                    Text(
+                        I18n.t(lang, "shareApplication"),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(appUrl, style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = {
+                            copyShareValue(context, appUrl, lang, "shareAppCopied", "shareCopyFailed")
+                        }) {
+                            Text(I18n.t(lang, "shareCopyAppLink"))
+                        }
+                        TextButton(onClick = {
+                            shareShareValue(context, appUrl, lang, I18n.t(lang, "shareAppText"))
+                        }) {
+                            Text(I18n.t(lang, "shareAppShare"))
+                        }
+                    }
+                }
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, "${I18n.t(lang, "appName")}: $playStoreUrl")
-                }
-                context.startActivity(Intent.createChooser(intent, I18n.t(lang, "shareApp")))
-            }) { Text(I18n.t(lang, "shareLink")) }
-        },
-        dismissButton = {
             TextButton(onClick = onDismiss) { Text(I18n.t(lang, "close")) }
-        }
+        },
     )
+}
+
+private fun createQrBitmap(value: String): Bitmap? = runCatching {
+    val matrix = QRCodeWriter().encode(value, BarcodeFormat.QR_CODE, 512, 512)
+    Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888).apply {
+        for (x in 0 until 512) {
+            for (y in 0 until 512) {
+                setPixel(
+                    x,
+                    y,
+                    if (matrix.get(x, y)) android.graphics.Color.BLACK else android.graphics.Color.WHITE,
+                )
+            }
+        }
+    }
+}.getOrNull()
+
+private fun copyShareValue(
+    context: Context,
+    value: String,
+    lang: String,
+    successKey: String,
+    failureKey: String,
+) {
+    runCatching {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("PlanZmian", value))
+    }.onSuccess {
+        android.widget.Toast.makeText(context, I18n.t(lang, successKey), android.widget.Toast.LENGTH_SHORT).show()
+    }.onFailure {
+        android.widget.Toast.makeText(context, I18n.t(lang, failureKey), android.widget.Toast.LENGTH_SHORT).show()
+    }
+}
+
+private fun shareShareValue(context: Context, value: String, lang: String, description: String) {
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_SUBJECT, I18n.t(lang, "appName"))
+        putExtra(Intent.EXTRA_TEXT, "$description\n$value")
+    }
+    context.startActivity(Intent.createChooser(intent, I18n.t(lang, "shareAppShare")))
 }
 
 @Composable
