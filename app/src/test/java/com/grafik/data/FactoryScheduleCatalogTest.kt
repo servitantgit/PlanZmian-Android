@@ -84,4 +84,35 @@ class FactoryScheduleCatalogTest {
 
         assertEquals(4, ScheduleEngine.daysUntilFree(PersonalData(), Brigade.A, from))
     }
+    @Test
+    fun vacationQuotaUsesPersonalShiftOverridesRatherThanOnlyFactoryShift() {
+        val year = 2028
+        val shifts = (1..12).associateWith { month ->
+            val days = YearMonth.of(year, month).lengthOfMonth()
+            mapOf(
+                "A" to List(days) { "R" },
+                "B" to List(days) { "P" },
+                "C" to List(days) { "N" },
+                "D" to List(days) { "" },
+            )
+        }
+        val hours = (1..12).associateWith {
+            mapOf("A" to 160, "B" to 160, "C" to 160, "D" to 0)
+        }
+        FactoryScheduleCatalog.applyRemote(
+            mapOf(year to FactoryScheduleYear(year, 1, shifts, hours))
+        )
+        val personal = PersonalData(
+            vacations = mapOf("A" to listOf("2028-1-1", "2028-1-2")),
+            customShifts = mapOf(
+                "2028-1-1-A" to "",
+                "2028-1-2-A" to "P",
+            ),
+            vacationLimits = mapOf("A" to 2),
+        )
+
+        assertEquals(1, ScheduleEngine.vacationWorkingDaysUsed(personal, year, Brigade.A))
+        assertEquals(1, ScheduleEngine.vacationRemaining(personal, year, Brigade.A))
+    }
+
 }
