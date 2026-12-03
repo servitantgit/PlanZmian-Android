@@ -37,6 +37,12 @@ data class OvertimeTimeRange(val fromMinute: Int, val toMinute: Int)
  */
 object OvertimeCalculator {
 
+    fun isValidBeforeAfterHours(hours: Double?): Boolean =
+        hours == null || (hours.isFinite() && hours > 0.0 && hours <= 5.0)
+
+    fun isValidWeekendHours(hours: Double?): Boolean =
+        hours == null || (hours.isFinite() && hours >= 0.5 && hours <= 24.0)
+
     fun categorize(
         date: LocalDate,
         shift: ShiftType?,
