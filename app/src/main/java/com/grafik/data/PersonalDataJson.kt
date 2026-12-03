@@ -12,7 +12,7 @@ import com.grafik.domain.PersonalData
 internal object PersonalDataJson {
     private val gson = Gson()
     private val knownFields = setOf(
-        "vacations", "notes", "overtimes", "customShifts", "vacationLimits",
+        "vacations", "notes", "overtimes", "customShifts", "vacationLimits", "vacationPreUsed",
         "notifyLeadHours", "notificationsEnabled", "notificationSound",
         "notificationVibration", "myBrigadeId", "cellSkin", "cellOpacity",
         "privacyMode", "customColors", "country"
@@ -64,9 +64,30 @@ internal object PersonalDataJson {
         validateStringMap(fields, "customShifts")
         validateStringMap(fields, "vacations", valuesAreStringArrays = true)
         validateStringMap(fields, "vacationLimits", valuesAreNumbers = true)
+        validateStringMap(fields, "vacationPreUsed", valuesAreNumbers = true)
         validateStringMap(fields, "customColors", valuesAreNumbers = true)
+        validateOvertimes(fields)
     }
 
+    private fun validateOvertimes(fields: com.google.gson.JsonObject) {
+        val records = fields.get("overtimes")?.takeUnless(JsonElement::isJsonNull) ?: return
+        for ((key, record) in records.asJsonObject.entrySet()) {
+            require(record.isJsonObject) { "Personal data field 'overtimes.$key' must be an object" }
+            for ((field, value) in record.asJsonObject.entrySet()) {
+                require(field in setOf("beforeHours", "afterHours", "weekendHours")) {
+                    "Personal data field 'overtimes.$key.$field' is not recognized"
+                }
+                if (!value.isJsonNull) {
+                    require(value.isJsonPrimitive && value.asJsonPrimitive.isNumber) {
+                        "Personal data field 'overtimes.$key.$field' must be a number"
+                    }
+                    require(value.asDouble >= 0.0 && value.asDouble.isFinite()) {
+                        "Personal data field 'overtimes.$key.$field' must be non-negative and finite"
+                    }
+                }
+            }
+        }
+    }
     private fun validateStringMap(
         fields: com.google.gson.JsonObject,
         name: String,
