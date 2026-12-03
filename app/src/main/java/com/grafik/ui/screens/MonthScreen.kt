@@ -57,6 +57,7 @@ import com.grafik.domain.OvertimeLogic
 import com.grafik.domain.ScheduleEngine
 import com.grafik.domain.ShiftHours
 import com.grafik.domain.ShiftType
+import com.grafik.domain.overtime.OvertimeBreakdown
 import com.grafik.ui.GrafikViewModel
 import com.grafik.ui.UiState
 import com.grafik.ui.components.ShiftHandoffFlowCard
@@ -142,6 +143,7 @@ fun MonthScreen(state: UiState, vm: GrafikViewModel) {
                 DayDetailPanel(
                     info = selected,
                     lang = lang,
+                    overtime = ScheduleEngine.overtimeBreakdown(state.personal, selected.year, selected.month, selected.day, state.brigade),
                     onNoteChanged = { vm.onNoteChanged(selected.day, it) },
                 )
             }
@@ -193,7 +195,7 @@ private fun MonthCalendarBlock(state: UiState, month: Int, vm: GrafikViewModel) 
         // Stats summary
         if (state.isScheduleAvailable && (!state.isYearMode || month == 1)) {
             Text(
-                text = "${I18n.t(lang, "vacUsed")}: ${state.vacationUsedWorking}/${state.vacationLimit} " +
+                text = "${I18n.t(lang, "vacUsed")}: ${state.vacationUsedTotal}/${state.vacationLimit} " +
                     "(${I18n.t(lang, "workingDays")}) · ${I18n.t(lang, "vacLeft")}: ${state.vacationLeft}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
@@ -358,6 +360,7 @@ private fun DayCell(state: UiState, info: DayInfo, selected: Boolean, onClick: (
 private fun DayDetailPanel(
     info: DayInfo,
     lang: String,
+    overtime: OvertimeBreakdown,
     onNoteChanged: (String) -> Unit,
 ) {
     var noteText by remember(info.day, info.month, info.year, info.note) {
