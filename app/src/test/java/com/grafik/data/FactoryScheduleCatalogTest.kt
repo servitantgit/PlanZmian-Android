@@ -58,6 +58,12 @@ class FactoryScheduleCatalogTest {
     }
 
     @Test
+    fun invalidDateInAvailableYearIsUnknownNotFree() {
+        assertTrue(ScheduleEngine.isScheduleAvailable(2027))
+        assertEquals(ShiftType.UNKNOWN, ScheduleEngine.factoryShift(2027, 2, 30, Brigade.A))
+    }
+
+    @Test
     fun personalCustomShiftStillWorksWithoutFactorySchedule() {
         val personal = PersonalData(customShifts = mapOf("2099-1-1-A" to "R"))
 
