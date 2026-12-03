@@ -23,7 +23,7 @@ Source root: `app/src/main/java/com/grafik/`
 | Factory schedule data | `data/Schedule2026.kt`, `FactoryScheduleCatalog.kt`, `RemoteScheduleRepository.kt` | Bundled fallback, validated year catalog, remote API/cache |
 | Personal data | `data/PersonalRepository.kt`, `data/PersonalDataJson.kt` | Preferences DataStore and personal JSON validation |
 | View state | `ui/GrafikViewModel.kt`, `ui/UiState.kt` | State, orchestration, schedule refresh and sync events |
-| Screens/components | `ui/screens/`, `ui/components/`, `ui/ComposeMod.kt` | Compose screens and reusable UI |
+| Screens/components | `ui/screens/`, `ui/components/`, `ui/ComposeMod.kt`, `ui/share/ShareLinkBuilder.kt` | Compose screens, contextual web links and reusable UI |
 | Localization | `util/I18n.kt` | Ukrainian, English, Polish strings |
 | Google Drive | `sync/GoogleDriveService.kt` | User-triggered app-data backup/restore |
 | Notifications | `notify/ShiftNotifier.kt` | Shift notifications |
@@ -70,7 +70,7 @@ Detailed storage and backup scope: [PERSONAL_DATA_AND_BACKUP.md](PERSONAL_DATA_A
 - Home-screen widgets (day, week, month, shift, handoff).
 - Google Drive profile backup/restore.
 - Remote factory schedule refresh and offline fallback.
-- In-app stable GitHub Release update check.
+- In-app stable GitHub Release update check.\n- Contextual Share Center with links matching the web URL parameters and locally generated QR for the web app.
 
 This is a source-based inventory, not a promise that every device-specific path has been manually verified.
 
@@ -111,7 +111,7 @@ Completed in the current implementation:
 - Vacation accounting includes per-brigade pre-tracking use and counts calendar days using personal shift overrides.
 - Widgets, month/table screens, dashboard and handoff flow use the calculated overtime breakdown.
 - Regression tests and debug build passed CI on `main` commit `3bde4cc`. Device-level behavior has not yet been verified manually.
-- Detailed rules and module boundaries: [SCHEDULE_LOGIC.md](SCHEDULE_LOGIC.md).
+- Detailed rules and module boundaries: [SCHEDULE_LOGIC.md](SCHEDULE_LOGIC.md).\n\nCurrent next task:\n- Port the web Share Center. Contextual links and local QR generation are now implemented; verify CI, then continue with ICS export and printing.
 
 No release is implied by these merges.
 
@@ -124,7 +124,7 @@ Maintain this order and update statuses as work is completed:
 3. Remove hardcoded-year assumptions and verify planned-hours calculations — addressed in PR #3; continue to check future-year behavior when relevant.
 4. Protect personal data from destructive read errors and validate backups — done; PR #4 merged to `main`, merge CI successful.
 5. Align overtime, vacation and shift logic with the web PlanZmian reference — implemented; CI green on `main` commit `c3d9301`, manual device verification pending.
-6. Port remaining web capabilities: schedule search, brigade comparison, contextual sharing/QR, ICS export and printing. Then improve notifications, widgets and UI.
+6. Port confirmed web capabilities: contextual sharing/QR, ICS export and printing. The web README also mentions search and Ctrl-click brigade comparison, but neither implementation was found in the current web JavaScript source; do not treat those README claims as a specification until verified. Then improve notifications, widgets and UI.
 7. Full regression testing and release, only with user approval.
 
 ## 9. Working agreement
