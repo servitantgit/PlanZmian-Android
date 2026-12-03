@@ -10,8 +10,10 @@ import java.time.YearMonth
  */
 object ScheduleEngine {
 
+    fun isScheduleAvailable(year: Int): Boolean = FactoryScheduleCatalog.year(year) != null
+
     fun factoryShift(year: Int, month: Int, day: Int, brigade: Brigade): ShiftType {
-        val code = FactoryScheduleCatalog.shiftAt(year, month, day, brigade) ?: return ShiftType.FREE
+        val code = FactoryScheduleCatalog.shiftAt(year, month, day, brigade) ?: return ShiftType.UNKNOWN
         return ShiftType.fromCode(code)
     }
 
