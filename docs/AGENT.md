@@ -36,7 +36,7 @@ If either required document is missing or stale, repair it as part of the task. 
 - Separate implemented work from follow-up suggestions/TODOs.
 - Do not repeat audits that have already produced a confirmed result unless new evidence requires it.
 - Do not create speculative commits or repeatedly modify code without checking the actual failure.
-- Preserve existing user data and backward compatibility. Treat storage/schema changes as high risk.
+- Preserve user data created by the current app. Do not spend effort on legacy-data compatibility or migrations unless explicitly requested; the owner confirmed there are no existing personal records or other users. Treat new storage/schema changes as high risk.
 - Keep documentation accurate; remove obsolete statements when behavior changes.
 - Add focused regression tests for each behavior change. Run the relevant tests and build before declaring success.
 - Never claim tests, builds, merges, or releases succeeded unless the corresponding result is verified.
