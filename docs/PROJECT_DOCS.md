@@ -115,9 +115,9 @@ Completed in the current implementation:
 - Detailed rules and module boundaries: [SCHEDULE_LOGIC.md](SCHEDULE_LOGIC.md).
 
 Current next task:
-- Share Center is implemented with contextual URLs and local QR generation; unit tests and debug build passed CI on `main` commit `fa76ca6`.
-- ICS export is implemented for the selected brigade and full year, including personal shift overrides, night shifts crossing midnight and all-day vacation events. Unit tests and debug build passed CI on `main` commit `40c88a6`.
-- Next port printing of the currently selected view.
+- Contextual Share Center, ICS export and current-view printing are implemented; unit tests and debug build passed CI on `main` commit `e347acf`.
+- Next roadmap stage: review notifications, widgets and UI behavior against the web version, then run manual device verification before release.
+- Export/print details: [EXPORT_AND_PRINT.md](EXPORT_AND_PRINT.md).
 
 No release is implied by these merges.
 
