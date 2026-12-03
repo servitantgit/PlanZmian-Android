@@ -6,7 +6,8 @@ enum class ShiftType(val code: String, val emoji: String) {
     MORNING("R", "🌅"),
     AFTERNOON("P", "🌤️"),
     NIGHT("N", "🌙"),
-    VACATION("U", "🌴");
+    VACATION("U", "🌴"),
+    UNKNOWN("?", "❔");
 
     companion object {
         fun fromCode(code: String?): ShiftType = when (code?.uppercase()) {
