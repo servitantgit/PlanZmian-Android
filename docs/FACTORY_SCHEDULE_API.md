@@ -22,4 +22,4 @@ The catalog is year-aware. Shift lookup and planned-hours calculations use the s
 
 ## Refresh lifecycle
 
-The ViewModel applies the last valid cached payload during initialization, then performs a network refresh on the IO dispatcher. A successful refresh emits a schedule-version update so Compose recalculates the visible state. Widgets are refreshed when personal settings change as before; remote schedule refresh does not yet trigger a widget refresh.
+The ViewModel applies the last valid cached payload during initialization, then performs a network refresh on the IO dispatcher. A successful refresh emits a schedule-version update so Compose recalculates the visible state. Widgets are refreshed after a valid cached or newly downloaded schedule is applied.
