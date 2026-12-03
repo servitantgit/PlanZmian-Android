@@ -25,7 +25,9 @@ selected-brigade and language preferences.
 
 Before upload, the local JSON is parsed and checked. Before restore, the remote
 JSON is parsed and checked before any local write begins. Invalid data is
-rejected and cannot replace the local profile.
+rejected and cannot replace the local profile. Overtime records store only before-,
+after-, and weekend-hours durations. The +50%, +100%, and +200% breakdown is
+derived from shift times, the selected holiday calendar, and the overtime position.
 
 ## Corrupt local data
 
