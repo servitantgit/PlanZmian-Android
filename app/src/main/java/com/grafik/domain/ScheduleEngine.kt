@@ -123,11 +123,12 @@ object ScheduleEngine {
         return null
     }
 
-    fun daysUntilFree(data: PersonalData, brigade: Brigade, from: LocalDate = LocalDate.now()): Int {
+    fun daysUntilFree(data: PersonalData, brigade: Brigade, from: LocalDate = LocalDate.now()): Int? {
         var d = from
         var count = 0
         repeat(40) {
             val info = dayInfo(data, d.year, d.monthValue, d.dayOfMonth, brigade)
+            if (info.effectiveShift == ShiftType.UNKNOWN) return null
             if (!info.effectiveShift.isWorking) return count
             count++
             d = d.plusDays(1)
