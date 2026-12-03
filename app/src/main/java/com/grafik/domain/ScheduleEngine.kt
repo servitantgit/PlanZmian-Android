@@ -87,7 +87,7 @@ object ScheduleEngine {
 
     fun vacationTotalUsed(data: PersonalData, year: Int, brigade: Brigade): Int =
         VacationCalculator.totalUsed(data, year, brigade) { date ->
-            factoryShift(date.year, date.monthValue, date.dayOfMonth, brigade)
+            scheduledShift(data, date.year, date.monthValue, date.dayOfMonth, brigade)
         }
 
     fun vacationLimit(data: PersonalData, brigade: Brigade): Int =
