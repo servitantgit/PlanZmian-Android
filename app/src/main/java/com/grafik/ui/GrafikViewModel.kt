@@ -273,21 +273,22 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
 
     fun backupToDrive() {
         viewModelScope.launch {
-            val json = repo.getRawJson() ?: return@launch
-            val success = driveSync.backup(json)
+            val success = runCatching {
+                val json = repo.getRawJson() ?: return@launch
+                driveSync.backup(json)
+            }.getOrDefault(false)
             _syncEvents.emit(SyncEvent.ShowMessage(if (success) "syncSuccess" else "syncError"))
         }
     }
 
     fun restoreFromDrive() {
         viewModelScope.launch {
-            val json = driveSync.restore()
-            if (json != null) {
+            val success = runCatching {
+                val json = driveSync.restore() ?: return@runCatching false
                 repo.restoreFromJson(json)
-                _syncEvents.emit(SyncEvent.ShowMessage("syncSuccess"))
-            } else {
-                _syncEvents.emit(SyncEvent.ShowMessage("syncError"))
-            }
+                true
+            }.getOrDefault(false)
+            _syncEvents.emit(SyncEvent.ShowMessage(if (success) "syncSuccess" else "syncError"))
         }
     }
 

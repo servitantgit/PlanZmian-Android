@@ -15,7 +15,7 @@ Native Android app for a 4-brigade / 3-shift factory schedule.
 - Overtime calculations
 - Notes with auto-save
 - Shift notifications and home-screen widgets
-- Google Drive synchronization
+- Google Drive synchronization with validation before backup restore and protection against overwriting corrupted personal data
 - Remote factory schedule updates from the PlanZmian web API, with validated offline cache and bundled 2026 fallback
 
 ## Open in Android Studio
@@ -46,11 +46,15 @@ See [docs/RELEASING.md](docs/RELEASING.md) for one-time signing setup and releas
 
 ## Factory schedule data
 
-Factory schedules are loaded from the public PlanZmian API and cached locally. The bundled 2026 schedule remains available offline. See [docs/FACTORY_SCHEDULE_API.md](docs/FACTORY_SCHEDULE_API.md) for the data contract and fallback behavior.
+Factory schedules are loaded from the public PlanZmian API and cached locally. The bundled 2026 schedule remains available offline. See [docs/FACTORY_SCHEDULE_API.md](docs/FACTORY_SCHEDULE_API.md) for the data contract and fallback behavior. See [docs/PERSONAL_DATA_AND_BACKUP.md](docs/PERSONAL_DATA_AND_BACKUP.md) for local storage and backup behavior.
 
 ## In-app updates
 
 Open **Settings → App updates** to check the latest stable GitHub Release. If a newer APK is available, the app opens its download in the browser; Android then asks you to confirm installation. Updates are signed with the same private PlanZmian release key.
+
+## Project documentation
+
+Before changing code, read [docs/AGENT.md](docs/AGENT.md) and [docs/PROJECT_DOCS.md](docs/PROJECT_DOCS.md). The first defines the required development workflow and constraints; the second records architecture, data flows, current status, and the agreed roadmap.
 
 ## Repository
 

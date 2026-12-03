@@ -28,7 +28,7 @@ class PersonalRepository(private val context: Context) {
     val personalData: Flow<PersonalData> = context.dataStore.data.map { prefs ->
         val raw = prefs[keyData]
         if (raw.isNullOrBlank()) PersonalData()
-        else runCatching { gson.fromJson(raw, PersonalData::class.java) }.getOrElse { PersonalData() }
+        else PersonalDataJson.decode(raw)
     }
 
     val selectedBrigade: Flow<Brigade> = context.dataStore.data.map { prefs ->
@@ -54,9 +54,7 @@ class PersonalRepository(private val context: Context) {
         transform: (PersonalData) -> PersonalData,
     ) {
         context.dataStore.edit { prefs ->
-            val current = prefs[keyData]?.let {
-                runCatching { gson.fromJson(it, PersonalData::class.java) }.getOrNull()
-            } ?: PersonalData()
+            val current = prefs[keyData]?.let { PersonalDataJson.decode(it) } ?: PersonalData()
             prefs[keyData] = gson.toJson(transform(current))
         }
         if (refreshWidgets) {
@@ -188,10 +186,14 @@ class PersonalRepository(private val context: Context) {
     }
 
     suspend fun getRawJson(): String? {
-        return context.dataStore.data.first()[keyData]
+        val raw = context.dataStore.data.first()[keyData] ?: return null
+        PersonalDataJson.decode(raw)
+        return raw
     }
 
     suspend fun restoreFromJson(json: String) {
+        // Validate before entering the write transaction: invalid backups never replace local data.
+        PersonalDataJson.decode(json)
         context.dataStore.edit { prefs ->
             prefs[keyData] = json
         }
