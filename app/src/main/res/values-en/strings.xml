@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Grafik</string>
+
+    <string name="widget_day_name">Current shift</string>
+    <string name="widget_day_desc">Status and details of today\'s shift</string>
+
+    <string name="widget_shift_name">Shift &amp; timer</string>
+    <string name="widget_shift_desc">Current shift info with interval</string>
+
+    <string name="widget_handoff_name">Shift rotation</string>
+    <string name="widget_handoff_desc">Brief overview of current and upcoming shifts</string>
+
+    <string name="widget_week_name">Weekly schedule</string>
+    <string name="widget_week_desc">Shift schedule for the current week</string>
+
+    <string name="widget_month_name">Monthly schedule</string>
+    <string name="widget_month_desc">Monthly shift calendar with dates and marking</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Grafik</string>
+
+    <string name="widget_day_name">Поточна зміна</string>
+    <string name="widget_day_desc">Статус та деталі сьогоднішньої зміни</string>
+
+    <string name="widget_shift_name">Зміна та таймер</string>
+    <string name="widget_shift_desc">Інформація про поточну зміну з інтервалом</string>
+
+    <string name="widget_handoff_name">Чергування змін</string>
+    <string name="widget_handoff_desc">Короткий огляд поточних та наступних змін</string>
+
+    <string name="widget_week_name">Тижневий графік</string>
+    <string name="widget_week_desc">Графік змін на поточний тиждень</string>
+
+    <string name="widget_month_name">Місячний графік</string>
+    <string name="widget_month_desc">Календар змін на місяць із датами та маркуванням</string>
+</resources>

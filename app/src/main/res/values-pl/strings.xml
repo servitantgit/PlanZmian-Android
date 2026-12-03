@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Grafik</string>
+
+    <string name="widget_day_name">Bieżąca zmiana</string>
+    <string name="widget_day_desc">Status i szczegóły dzisiejszej zmiany</string>
+
+    <string name="widget_shift_name">Zmiana i timer</string>
+    <string name="widget_shift_desc">Informacje o bieżącej zmianie z interwałem</string>
+
+    <string name="widget_handoff_name">Zmiana zmian</string>
+    <string name="widget_handoff_desc">Krótki przegląd bieżących i nadchodzących zmian</string>
+
+    <string name="widget_week_name">Harmonogram tygodniowy</string>
+    <string name="widget_week_desc">Harmonogram zmian na bieżący tydzień</string>
+
+    <string name="widget_month_name">Harmonogram miesięczny</string>
+    <string name="widget_month_desc">Miesięczny kalendarz zmian z datami i oznaczeniami</string>
+</resources>
