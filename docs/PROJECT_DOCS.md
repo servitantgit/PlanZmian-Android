@@ -70,7 +70,8 @@ Detailed storage and backup scope: [PERSONAL_DATA_AND_BACKUP.md](PERSONAL_DATA_A
 - Home-screen widgets (day, week, month, shift, handoff).
 - Google Drive profile backup/restore.
 - Remote factory schedule refresh and offline fallback.
-- In-app stable GitHub Release update check.\n- Contextual Share Center with links matching the web URL parameters and locally generated QR for the web app.
+- In-app stable GitHub Release update check.
+- Contextual Share Center with links matching the web URL parameters and locally generated QR for the web app.
 
 This is a source-based inventory, not a promise that every device-specific path has been manually verified.
 
@@ -111,7 +112,10 @@ Completed in the current implementation:
 - Vacation accounting includes per-brigade pre-tracking use and counts calendar days using personal shift overrides.
 - Widgets, month/table screens, dashboard and handoff flow use the calculated overtime breakdown.
 - Regression tests and debug build passed CI on `main` commit `3bde4cc`. Device-level behavior has not yet been verified manually.
-- Detailed rules and module boundaries: [SCHEDULE_LOGIC.md](SCHEDULE_LOGIC.md).\n\nCurrent next task:\n- Port the web Share Center. Contextual links and local QR generation are now implemented; verify CI, then continue with ICS export and printing.
+- Detailed rules and module boundaries: [SCHEDULE_LOGIC.md](SCHEDULE_LOGIC.md).
+
+Current next task:
+- Port the web Share Center. Contextual links and local QR generation are now implemented; verify CI, then continue with ICS export and printing.
 
 No release is implied by these merges.
 
