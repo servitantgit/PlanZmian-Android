@@ -57,10 +57,14 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
     private val settingsSubScreen = MutableStateFlow("main")
 
     init {
-        remoteSchedule.applyCached()
-        scheduleVersion.value++
+        val cachedScheduleApplied = remoteSchedule.applyCached()
+        if (cachedScheduleApplied) scheduleVersion.value++
         viewModelScope.launch {
-            if (remoteSchedule.refresh()) scheduleVersion.value++
+            val remoteScheduleUpdated = remoteSchedule.refresh()
+            if (remoteScheduleUpdated) scheduleVersion.value++
+            if (cachedScheduleApplied || remoteScheduleUpdated) {
+                com.grafik.widget.WidgetUpdateHelper.updateAllWidgets(getApplication())
+            }
         }
         @Suppress("DEPRECATION")
         viewModelScope.launch {
