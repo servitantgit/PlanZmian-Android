@@ -45,10 +45,9 @@ import java.time.LocalDate
 @Composable
 fun DashboardScreen(state: UiState) {
     val lang = state.language
-    val isPrivacy = state.personal.privacyMode
     val today = state.today
     val todayScheduleAvailable = ScheduleEngine.isScheduleAvailable(LocalDate.now().year)
-    val displayShift = if (isPrivacy) today.factoryShift else today.effectiveShift
+    val displayShift = today.effectiveShift
     val untilFree = ScheduleEngine.daysUntilFree(state.personal, state.brigade)
     val context = LocalContext.current
 
@@ -151,7 +150,7 @@ fun DashboardScreen(state: UiState) {
             (0..6).forEach { i ->
                 val date = LocalDate.now().plusDays(i.toLong())
                 val info = ScheduleEngine.dayInfo(personal, date.year, date.monthValue, date.dayOfMonth, brigade)
-                val dShift = if (isPrivacy) info.factoryShift else info.effectiveShift
+                val dShift = info.effectiveShift
                 val dayColor = state.shiftColor(dShift)
                 val isToday = i == 0
 

@@ -89,15 +89,12 @@ object SchedulePrintHtml {
 
     private fun appendRows(html: StringBuilder, state: UiState, dates: List<LocalDate>) {
         val lang = state.language
-        val privacy = state.personal.privacyMode
         html.append("<table><thead><tr>")
         html.append("<th>${escape(I18n.t(lang, "date"))}</th>")
         html.append("<th>${escape(I18n.t(lang, "shift"))}</th>")
         html.append("<th>${escape(I18n.t(lang, "holiday"))} / ${escape(I18n.t(lang, "vacation"))}</th>")
-        if (!privacy) {
-            html.append("<th>${escape(I18n.t(lang, "overtime"))}</th>")
-            html.append("<th>${escape(I18n.t(lang, "note"))}</th>")
-        }
+        html.append("<th>${escape(I18n.t(lang, "overtime"))}</th>")
+        html.append("<th>${escape(I18n.t(lang, "note"))}</th>")
         html.append("</tr></thead><tbody>")
 
         dates.forEach { date ->
@@ -114,30 +111,26 @@ object SchedulePrintHtml {
                 info.effectiveShift.code.ifEmpty { "—" }
             }
             val holiday = info.holiday?.let { I18n.t(lang, it.key) + " " + it.emoji }.orEmpty()
-            val overtime = if (privacy) "" else {
-                val breakdown = ScheduleEngine.overtimeBreakdown(
-                    state.personal,
-                    date.year,
-                    date.monthValue,
-                    date.dayOfMonth,
-                    state.brigade,
-                )
-                buildList {
-                    if (breakdown.h50 > 0.0) add("+50% ${formatHours(breakdown.h50)}h")
-                    if (breakdown.h100 > 0.0) add("+100% ${formatHours(breakdown.h100)}h")
-                    if (breakdown.h200 > 0.0) add("+200% ${formatHours(breakdown.h200)}h")
-                }.joinToString(" · ")
-            }
-            val note = if (privacy) "" else state.personal.notes[dayKey(date.year, date.monthValue, date.dayOfMonth)].orEmpty()
+            val breakdown = ScheduleEngine.overtimeBreakdown(
+                state.personal,
+                date.year,
+                date.monthValue,
+                date.dayOfMonth,
+                state.brigade,
+            )
+            val overtime = buildList {
+                if (breakdown.h50 > 0.0) add("+50% ${formatHours(breakdown.h50)}h")
+                if (breakdown.h100 > 0.0) add("+100% ${formatHours(breakdown.h100)}h")
+                if (breakdown.h200 > 0.0) add("+200% ${formatHours(breakdown.h200)}h")
+            }.joinToString(" · ")
+            val note = state.personal.notes[dayKey(date.year, date.monthValue, date.dayOfMonth)].orEmpty()
 
             html.append("<tr>")
             html.append("<td class=\"date\">${date.format(DATE_FORMAT)}</td>")
             html.append("<td class=\"shift\">${escape(shift)}</td>")
             html.append("<td>${escape(holiday)}</td>")
-            if (!privacy) {
-                html.append("<td>${escape(overtime)}</td>")
-                html.append("<td>${escape(note)}</td>")
-            }
+            html.append("<td>${escape(overtime)}</td>")
+            html.append("<td>${escape(note)}</td>")
             html.append("</tr>")
         }
 

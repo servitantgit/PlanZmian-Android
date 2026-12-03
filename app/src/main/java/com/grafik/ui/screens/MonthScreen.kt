@@ -277,8 +277,7 @@ private fun MonthCalendarBlock(state: UiState, month: Int, vm: GrafikViewModel) 
 
 @Composable
 private fun DayCell(state: UiState, info: DayInfo, selected: Boolean, onClick: () -> Unit) {
-    val isPrivacy = state.personal.privacyMode
-    val displayedShift = if (isPrivacy) info.factoryShift else info.effectiveShift
+    val displayedShift = info.effectiveShift
     val baseColor = state.shiftColor(displayedShift)
 
     val isToday = run {

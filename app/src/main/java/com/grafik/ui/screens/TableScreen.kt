@@ -160,8 +160,7 @@ private fun MonthDataGrid(state: UiState, month: Int) {
 
 @Composable
 private fun TableCell(state: UiState, info: DayInfo, isToday: Boolean, todayColor: Color) {
-    val isPrivacy = state.personal.privacyMode
-    val displayedShift = if (isPrivacy) info.factoryShift else info.effectiveShift
+    val displayedShift = info.effectiveShift
     val baseColor = state.shiftColor(displayedShift)
     val skin = state.personal.cellSkin
     
