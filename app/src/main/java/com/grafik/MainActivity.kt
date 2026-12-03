@@ -8,6 +8,10 @@ import android.graphics.Bitmap
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.print.PrintAttributes
+import android.print.PrintManager
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -98,6 +102,7 @@ import com.grafik.ui.screens.MonthScreen
 import com.grafik.ui.screens.SettingsScreen
 import com.grafik.ui.screens.TableScreen
 import com.grafik.ui.share.ShareLinkBuilder
+import com.grafik.ui.export.SchedulePrintHtml
 import com.grafik.domain.export.IcsExporter
 import com.grafik.ui.theme.GrafikTheme
 import com.grafik.util.I18n
@@ -449,7 +454,12 @@ fun GrafikApp(vm: GrafikViewModel) {
         ExportCenterDialog(
             state = state,
             onExportIcs = {
+                showExportDialog = false
                 icsLauncher.launch("planzmian_${state.brigade.id}_${state.year}.ics")
+            },
+            onPrint = {
+                showExportDialog = false
+                printCurrentSchedule(context, state)
             },
             onDismiss = { showExportDialog = false },
         )
@@ -488,8 +498,47 @@ private fun EditModeChooserDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(I18n.t(lang, "close")) }
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = onPrint) { Text(I18n.t(lang, "printCurrentTitle")) }
+                TextButton(onClick = onDismiss) { Text(I18n.t(lang, "close")) }
+            }
         },
+    )
+}
+
+
+private fun printCurrentSchedule(context: Context, state: com.grafik.ui.UiState) {
+    val webView = WebView(context)
+    webView.settings.javaScriptEnabled = false
+    webView.isVerticalScrollBarEnabled = false
+    webView.webViewClient = object : WebViewClient() {
+        override fun onPageFinished(view: WebView, url: String?) {
+            runCatching {
+                val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
+                val jobName = "PlanZmian_${state.year}"
+                val adapter = view.createPrintDocumentAdapter(jobName)
+                printManager.print(
+                    jobName,
+                    adapter,
+                    PrintAttributes.Builder()
+                        .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                        .build(),
+                )
+            }.onFailure {
+                android.widget.Toast.makeText(
+                    context,
+                    I18n.t(state.language, "printFailed"),
+                    android.widget.Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
+    }
+    webView.loadDataWithBaseURL(
+        null,
+        SchedulePrintHtml.build(state),
+        "text/html",
+        "UTF-8",
+        null,
     )
 }
 
@@ -497,6 +546,7 @@ private fun EditModeChooserDialog(
 fun ExportCenterDialog(
     state: com.grafik.ui.UiState,
     onExportIcs: () -> Unit,
+    onPrint: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val lang = state.language
@@ -511,6 +561,7 @@ fun ExportCenterDialog(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
+                Text(I18n.t(lang, "printCurrentDesc"))
             }
         },
         confirmButton = {
