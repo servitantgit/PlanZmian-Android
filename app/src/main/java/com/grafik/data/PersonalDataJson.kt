@@ -81,8 +81,16 @@ internal object PersonalDataJson {
                     require(value.isJsonPrimitive && value.asJsonPrimitive.isNumber) {
                         "Personal data field 'overtimes.$key.$field' must be a number"
                     }
-                    require(value.asDouble >= 0.0 && value.asDouble.isFinite()) {
-                        "Personal data field 'overtimes.$key.$field' must be non-negative and finite"
+                    val hours = value.asDouble
+                    require(hours.isFinite()) {
+                        "Personal data field 'overtimes.$key.$field' must be finite"
+                    }
+                    val validDuration = when (field) {
+                        "weekendHours" -> hours in 0.5..24.0
+                        else -> hours > 0.0 && hours <= 5.0
+                    }
+                    require(validDuration) {
+                        "Personal data field 'overtimes.$key.$field' is outside the allowed duration"
                     }
                 }
             }
