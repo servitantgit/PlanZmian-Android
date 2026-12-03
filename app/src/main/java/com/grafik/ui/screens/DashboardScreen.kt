@@ -186,13 +186,16 @@ fun DashboardScreen(state: UiState) {
                                 color = Color.White
                             )
                         }
-                        if (info.overtime?.hasAny == true && !isPrivacy) {
+                        val overtime = ScheduleEngine.overtimeBreakdown(
+                            personal, date.year, date.monthValue, date.dayOfMonth, brigade
+                        )
+                        if (overtime.totalHours > 0.0 && !isPrivacy) {
                             Box(
                                 Modifier
                                     .align(Alignment.TopEnd)
                                     .padding(4.dp)
                                     .size(6.dp)
-                                    .background(state.overtimeRateColor(info.overtime.ratePercent), CircleShape)
+                                    .background(state.overtimeRateColor(overtime.highestRate), CircleShape)
                             )
                         }
                     }
