@@ -326,13 +326,16 @@ private fun DayCell(state: UiState, info: DayInfo, selected: Boolean, onClick: (
             )
         }
 
-        if (info.overtime?.hasAny == true && !isPrivacy) {
+        val overtime = ScheduleEngine.overtimeBreakdown(
+            state.personal, info.year, info.month, info.day, info.brigade
+        )
+        if (overtime.totalHours > 0.0 && !isPrivacy) {
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
                     .padding(2.dp)
                     .size(5.dp)
-                    .background(state.overtimeRateColor(info.overtime.ratePercent), CircleShape)
+                    .background(state.overtimeRateColor(overtime.highestRate), CircleShape)
             )
         }
 
@@ -396,17 +399,22 @@ private fun DayDetailPanel(
                 fontWeight = FontWeight.SemiBold,
             )
         }
-        if (info.overtime?.hasAny == true) {
+        if (overtime.totalHours > 0.0) {
             val entry = info.overtime
-            val total = OvertimeLogic.totalHours(entry)
             val detail = buildList {
-                if ((entry.beforeHours ?: 0.0) > 0) add("${I18n.t(lang, "before")} ${formatHours(entry.beforeHours!!)} h")
-                if ((entry.afterHours ?: 0.0) > 0) add("${I18n.t(lang, "after")} ${formatHours(entry.afterHours!!)} h")
+                if ((entry?.beforeHours ?: 0.0) > 0) add("${I18n.t(lang, "before")} ${formatHours(entry!!.beforeHours!!)} h")
+                if ((entry?.afterHours ?: 0.0) > 0) add("${I18n.t(lang, "after")} ${formatHours(entry!!.afterHours!!)} h")
+                if ((entry?.weekendHours ?: 0.0) > 0) add("${I18n.t(lang, "weekendHours")} ${formatHours(entry!!.weekendHours!!)} h")
+            }.joinToString(" · ")
+            val rates = buildList {
+                if (overtime.h50 > 0.0) add("+50% ${formatHours(overtime.h50)} h")
+                if (overtime.h100 > 0.0) add("+100% ${formatHours(overtime.h100)} h")
+                if (overtime.h200 > 0.0) add("+200% ${formatHours(overtime.h200)} h")
             }.joinToString(" · ")
             Text(
-                text = "${I18n.t(lang, "overtime")}: ${formatHours(total)} h" +
+                text = "${I18n.t(lang, "overtime")}: ${formatHours(overtime.totalHours)} h" +
                     (if (detail.isNotEmpty()) " ($detail)" else "") +
-                    " · +${entry.ratePercent}%",
+                    (if (rates.isNotEmpty()) " · $rates" else ""),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
             )
