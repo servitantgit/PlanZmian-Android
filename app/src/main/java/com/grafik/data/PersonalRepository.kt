@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.google.gson.Gson
 import com.grafik.domain.Brigade
 import com.grafik.domain.OvertimeEntry
 import com.grafik.domain.PersonalData
@@ -19,6 +20,7 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 
 class PersonalRepository(private val context: Context) {
 
+    private val gson = Gson()
     private val keyData = stringPreferencesKey("personal_data_json")
     private val keyBrigade = stringPreferencesKey("selected_brigade")
     private val keyLang = stringPreferencesKey("lang")
