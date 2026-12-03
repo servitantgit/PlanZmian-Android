@@ -46,6 +46,7 @@ Rates are derived and never manually selected or stored:
 - A personal shift added on a factory-free Sunday automatically adds 8 hours at +100%; on a public holiday it adds 8 hours at +200%.
 - An added shift on Saturday or an ordinary weekday off does not create automatic 8-hour overtime.
 - The automatic 8-hour rule does not apply on vacation or when a weekend-hours entry is present.
+- Changing a personal shift clears an incompatible weekend-hours entry; before/after overtime on an added shift remains supported.
 
 Input constraints follow the web duration contract:
 
