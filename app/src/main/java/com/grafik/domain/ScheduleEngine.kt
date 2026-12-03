@@ -1,6 +1,6 @@
 package com.grafik.domain
 
-import com.grafik.data.Schedule2026
+import com.grafik.data.FactoryScheduleCatalog
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -11,8 +11,7 @@ import java.time.YearMonth
 object ScheduleEngine {
 
     fun factoryShift(year: Int, month: Int, day: Int, brigade: Brigade): ShiftType {
-        if (year != Schedule2026.YEAR) return ShiftType.FREE
-        val code = Schedule2026.shiftAt(month, day, brigade.id)
+        val code = FactoryScheduleCatalog.shiftAt(year, month, day, brigade) ?: return ShiftType.FREE
         return ShiftType.fromCode(code)
     }
 
@@ -57,8 +56,8 @@ object ScheduleEngine {
 
     fun daysInMonth(year: Int, month: Int): Int = YearMonth.of(year, month).lengthOfMonth()
 
-    fun plannedHours(month: Int, brigade: Brigade): Int =
-        Schedule2026.plannedHours[month]?.get(brigade.id) ?: 0
+    fun plannedHours(year: Int, month: Int, brigade: Brigade): Int =
+        FactoryScheduleCatalog.plannedHours(year, month, brigade) ?: 0
 
     /** Calendar days marked as vacation in [year]. */
     fun vacationDaysUsed(data: PersonalData, year: Int, brigade: Brigade): Int {
@@ -160,7 +159,7 @@ object ScheduleEngine {
     fun yearPlannedHours(year: Int, brigade: Brigade): Int {
         var total = 0
         for (m in 1..12) {
-            total += plannedHours(m, brigade)
+            total += plannedHours(year, m, brigade)
         }
         return total
     }
