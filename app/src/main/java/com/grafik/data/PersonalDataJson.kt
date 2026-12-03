@@ -39,7 +39,7 @@ internal object PersonalDataJson {
     }
 
     private fun validateFieldTypes(fields: com.google.gson.JsonObject) {
-        val objectFields = setOf("vacations", "notes", "overtimes", "customShifts", "vacationLimits", "customColors")
+        val objectFields = setOf("vacations", "notes", "overtimes", "customShifts", "vacationLimits", "vacationPreUsed", "customColors")
         val stringFields = setOf("notificationSound", "myBrigadeId", "cellSkin", "country")
         val booleanFields = setOf("notificationsEnabled", "notificationVibration", "privacyMode")
         val numberFields = setOf("notifyLeadHours", "cellOpacity")
