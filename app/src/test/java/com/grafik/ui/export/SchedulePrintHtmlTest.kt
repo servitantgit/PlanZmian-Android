@@ -34,7 +34,7 @@ class SchedulePrintHtmlTest {
                 personal = PersonalData(notes = mapOf("2026-1-11" to note)),
             ),
         )
-        val private = SchedulePrintHtml.build(
+        val privateHtml = SchedulePrintHtml.build(
             UiState(
                 view = AppView.MONTH,
                 year = 2026,
@@ -46,7 +46,7 @@ class SchedulePrintHtmlTest {
 
         assertTrue(normal.contains("&lt;script&gt;"))
         assertFalse(normal.contains("<script>alert"))
-        assertFalse(private.contains("alert"))
+        assertFalse(privateHtml.contains("alert"))
         assertFalse(private.contains("<th>Note</th>"))
     }
 
