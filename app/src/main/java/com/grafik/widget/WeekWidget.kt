@@ -119,7 +119,8 @@ private fun WeekWidgetContent(personal: PersonalData, lang: String) {
                                 color = WhiteProvider
                             )
                         )
-                        if (info.overtime?.hasAny == true && !personal.privacyMode) {
+                        val overtime = ScheduleEngine.overtimeBreakdown(personal, info.year, info.month, info.day, brigade)
+                        if (overtime.totalHours > 0.0 && !personal.privacyMode) {
                             Box(
                                 modifier = GlanceModifier.fillMaxSize(),
                                 contentAlignment = Alignment.TopEnd
@@ -128,7 +129,7 @@ private fun WeekWidgetContent(personal: PersonalData, lang: String) {
                                     modifier = GlanceModifier
                                         .padding(2.dp)
                                         .size(3.dp)
-                                        .background(overtimeColor(info.overtime.ratePercent))
+                                        .background(overtimeColor(overtime.highestRate))
                                 ) {}
                             }
                         }
