@@ -116,7 +116,7 @@ private fun WeekWidgetContent(personal: PersonalData, lang: String) {
                             style = TextStyle(
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = WhiteProvider
+                                color = widgetTextColor(color)
                             )
                         )
                         val overtime = ScheduleEngine.overtimeBreakdown(personal, info.year, info.month, info.day, brigade)

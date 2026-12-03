@@ -98,7 +98,7 @@ class ShiftWidget : GlanceAppWidget() {
                     Text(
                         text = I18n.shiftCode(todayInfo.effectiveShift.code),
                         style = TextStyle(
-                            color = WhiteProvider,
+                            color = widgetTextColor(color),
                             fontWeight = FontWeight.Bold,
                             fontSize = 20.sp
                         )

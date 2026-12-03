@@ -141,7 +141,7 @@ private fun HandoffCellView(cell: HandoffCell, lang: String, modifier: GlanceMod
                 style = TextStyle(
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
-                    color = WhiteProvider,
+                    color = widgetTextColor(bg),
                     textAlign = TextAlign.Center,
                 ),
             )
@@ -150,13 +150,13 @@ private fun HandoffCellView(cell: HandoffCell, lang: String, modifier: GlanceMod
                 style = TextStyle(
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = WhiteProvider,
+                    color = widgetTextColor(bg),
                     textAlign = TextAlign.Center,
                 ),
             )
             Text(
                 text = valueText,
-                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = WhiteProvider, textAlign = TextAlign.Center),
+                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = widgetTextColor(bg), textAlign = TextAlign.Center),
             )
         }
     }

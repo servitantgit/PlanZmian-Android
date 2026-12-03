@@ -47,7 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -519,7 +518,7 @@ private fun ShiftColorChip(
     color: Color,
     modifier: Modifier = Modifier,
 ) {
-    val onColor = if (color.luminance() > 0.5f) Color(0xFF212121L) else Color.White
+    val onColor = shiftContentColor(color)
     FilterChip(
         selected = selected,
         onClick = onClick,

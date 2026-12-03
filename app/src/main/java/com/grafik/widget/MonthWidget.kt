@@ -163,7 +163,7 @@ private fun MonthWidgetContent(personal: PersonalData, lang: String, monthOffset
                                     style = TextStyle(
                                         fontSize = 14.sp, 
                                         fontWeight = FontWeight.Bold,
-                                        color = if (isToday) TodayProvider else WhiteProvider
+                                        color = widgetTextColor(baseColor)
                                     )
                                 )
                                 Text(
@@ -171,7 +171,7 @@ private fun MonthWidgetContent(personal: PersonalData, lang: String, monthOffset
                                     style = TextStyle(
                                         fontSize = 13.sp, 
                                         fontWeight = FontWeight.Bold, 
-                                        color = WhiteProvider
+                                        color = widgetTextColor(baseColor)
                                     )
                                 )
                             }

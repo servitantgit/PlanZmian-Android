@@ -2,6 +2,7 @@ package com.grafik.widget
 
 import androidx.compose.ui.graphics.Color
 import androidx.glance.color.ColorProvider
+import com.grafik.ui.theme.shiftContentColor
 
 /**
  * A stable way to get a White ColorProvider that Glance can serialize to RemoteViews.
@@ -23,4 +24,9 @@ fun overtimeColor(rate: Int): Color = when (rate) {
     200 -> Color(0xFFE74C3CL) // red
     100 -> Color(0xFF9B59B6L) // purple
     else -> Color(0xFF95A5A6L) // gray (50%)
+}
+
+fun widgetTextColor(background: Color): ColorProvider {
+    val content = shiftContentColor(background)
+    return ColorProvider(day = content, night = content)
 }
