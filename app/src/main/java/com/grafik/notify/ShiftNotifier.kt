@@ -133,6 +133,7 @@ class ShiftReminderWorker(
     override suspend fun doWork(): Result {
         val repo = PersonalRepository(applicationContext)
         val data = repo.personalData.first()
+        val language = repo.language.first()
 
         // Always refresh widgets regardless of whether notifications are enabled.
         val notificationsOn = data.notificationsEnabled && data.notifyLeadHours > 0
@@ -166,9 +167,9 @@ class ShiftReminderWorker(
                         ShiftType.NIGHT -> "notificationNight"
                         else -> null
                     }
-                    val label = labelKey?.let { I18n.t(data.language, it) } ?: info.effectiveShift.code
-                    val title = "${I18n.t(data.language, "notificationShiftIn")} ${data.notifyLeadHours}${I18n.t(data.language, "hourShort")}"
-                    val body = "${I18n.t(data.language, "brigade")} ${brigade.id}: $label · ${I18n.t(data.language, "notificationAt")} ${startH}:00"
+                    val label = labelKey?.let { I18n.t(language, it) } ?: info.effectiveShift.code
+                    val title = "${I18n.t(language, "notificationShiftIn")} ${data.notifyLeadHours}${I18n.t(language, "hourShort")}"
+                    val body = "${I18n.t(language, "brigade")} ${brigade.id}: $label · ${I18n.t(language, "notificationAt")} ${startH}:00"
                     ShiftNotifier.show(
                         applicationContext,
                         title = title,
@@ -176,7 +177,7 @@ class ShiftReminderWorker(
                         id = 2000 + offset,
                         sound = data.notificationSound,
                         vibrate = data.notificationVibration,
-                        language = data.language,
+                        language = language,
                     )
                     reminderPrefs.edit().putBoolean(notificationKey, true).apply()
                 }
