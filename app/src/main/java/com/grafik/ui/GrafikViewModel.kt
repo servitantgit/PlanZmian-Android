@@ -452,10 +452,6 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch { repo.setCellOpacity(opacity) }
     }
 
-    fun setPrivacyMode(enabled: Boolean) {
-        viewModelScope.launch { repo.setPrivacyMode(enabled) }
-    }
-
     fun setShiftColor(code: String, hex: Long) {
         viewModelScope.launch { repo.setShiftColor(code, hex) }
     }

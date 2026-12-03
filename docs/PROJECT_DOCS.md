@@ -49,7 +49,7 @@ API contract, validation and fallback details: [FACTORY_SCHEDULE_API.md](FACTORY
 ## 4. Personal data and backup boundaries
 
 - Personal profile data is stored locally in Preferences DataStore through `PersonalRepository`.
-- Profile fields include user-entered schedule information such as vacations, notes, overtime (before/after/weekend hours), custom shifts, vacation limits and pre-tracking vacation use per brigade, notification preferences, privacy mode, colors and country.
+- Profile fields include user-entered schedule information such as vacations, notes, overtime (before/after/weekend hours), custom shifts, vacation limits and pre-tracking vacation use per brigade, notification preferences, colors and country.
 - Selected brigade/language preferences are separate DataStore preferences.
 - The factory schedule API must not receive personal data.
 - Google Drive backup/restore is handled by `GoogleDriveService` and initiated through the ViewModel.
@@ -67,7 +67,7 @@ Detailed storage and backup scope: [PERSONAL_DATA_AND_BACKUP.md](PERSONAL_DATA_A
 - Overtime breakdown into +50%, +100% and +200% based on actual time, holidays, weekend-hours entries, and extra shifts.
 - Personal notes with auto-save.
 - Shift notifications.
-- Home-screen widgets (day, week, month, shift, handoff); privacy mode makes widgets use factory shifts and hide personal shift overrides, vacations and overtime.
+- Home-screen widgets (day, week, month, shift, handoff) display the selected brigade’s effective schedule, including personal shift overrides, vacations and overtime.
 - Google Drive profile backup/restore.
 - Remote factory schedule refresh and offline fallback.
 - In-app stable GitHub Release update check.
@@ -116,7 +116,7 @@ Completed in the current implementation:
 
 Current next task:
 - Contextual Share Center, ICS export and current-view printing are implemented; unit tests and debug build passed CI on `main` commit `e347acf`.
-- Notifications, widgets and UI review is underway. Privacy-mode handling has been made consistent across all five widgets; notification timing and the remaining UI review are still to be checked before manual device verification.
+- Notifications, widgets and UI review is underway. The demonstration-only privacy mode has been removed from the Android app; notification timing and the remaining UI review are still to be checked before manual device verification.
 - Export/print details: [EXPORT_AND_PRINT.md](EXPORT_AND_PRINT.md).
 
 No release is implied by these merges.

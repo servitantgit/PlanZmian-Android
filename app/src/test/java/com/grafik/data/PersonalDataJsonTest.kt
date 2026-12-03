@@ -41,6 +41,9 @@ class PersonalDataJsonTest {
         assertThrows(IllegalArgumentException::class.java) {
             PersonalDataJson.decode("""{"unexpected":"value"}""")
         }
+        assertThrows(IllegalArgumentException::class.java) {
+            PersonalDataJson.decode("""{"privacyMode":true}""")
+        }
     }
 
     @Test

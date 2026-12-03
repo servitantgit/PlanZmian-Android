@@ -57,7 +57,7 @@ private fun DayWidgetContent(personal: PersonalData, lang: String) {
     val today = LocalDate.now()
     val brigade = Brigade.fromId(personal.myBrigadeId)
     val info = ScheduleEngine.dayInfo(personal, today.year, today.monthValue, today.dayOfMonth, brigade)
-    val displayShift = if (personal.privacyMode) info.factoryShift else info.effectiveShift
+    val displayShift = info.effectiveShift
     val shiftColor = getShiftColor(displayShift)
 
     Box(

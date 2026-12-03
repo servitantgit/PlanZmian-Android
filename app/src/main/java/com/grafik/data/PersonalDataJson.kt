@@ -15,7 +15,7 @@ internal object PersonalDataJson {
         "vacations", "notes", "overtimes", "customShifts", "vacationLimits", "vacationPreUsed",
         "notifyLeadHours", "notificationsEnabled", "notificationSound",
         "notificationVibration", "myBrigadeId", "cellSkin", "cellOpacity",
-        "privacyMode", "customColors", "country"
+        "customColors", "country"
     )
 
     fun decode(raw: String): PersonalData {
@@ -41,7 +41,7 @@ internal object PersonalDataJson {
     private fun validateFieldTypes(fields: com.google.gson.JsonObject) {
         val objectFields = setOf("vacations", "notes", "overtimes", "customShifts", "vacationLimits", "vacationPreUsed", "customColors")
         val stringFields = setOf("notificationSound", "myBrigadeId", "cellSkin", "country")
-        val booleanFields = setOf("notificationsEnabled", "notificationVibration", "privacyMode")
+        val booleanFields = setOf("notificationsEnabled", "notificationVibration")
         val numberFields = setOf("notifyLeadHours", "cellOpacity")
 
         for ((name, value) in fields.entrySet()) {

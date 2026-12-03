@@ -44,7 +44,6 @@ import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Public
@@ -112,7 +111,6 @@ fun SettingsScreen(state: UiState, vm: GrafikViewModel) {
             "skin" -> SkinSettings(state, vm)
             "vacation" -> VacationSettings(state, vm)
             "notifications" -> NotificationSettings(state, vm)
-            "privacy" -> PrivacySettings(state, vm)
             "language" -> LanguageSettings(state, vm)
             "myBrigade" -> MyBrigadeSettings(state, vm)
             "country" -> CountrySettings(state, vm)
@@ -151,12 +149,6 @@ private fun MainSettingsList(state: UiState, onNavigate: (String) -> Unit) {
         title = I18n.t(lang, "notifications"),
         subtitle = I18n.t(lang, "notifyLead"),
         onClick = { onNavigate("notifications") }
-    )
-    SettingsItem(
-        icon = Icons.Default.Lock,
-        title = I18n.t(lang, "privacyMode"),
-        subtitle = I18n.t(lang, "hidePersonal"),
-        onClick = { onNavigate("privacy") }
     )
     SettingsItem(
         icon = Icons.Default.Badge,
@@ -558,16 +550,6 @@ private fun loadDeviceTones(context: Context): List<ToneItem> {
 }
 
 private data class ToneItem(val key: String, val title: String, val uri: Uri?)
-
-@Composable
-private fun PrivacySettings(state: UiState, vm: GrafikViewModel) {
-    val lang = state.language
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(I18n.t(lang, "privacyMode"), fontWeight = FontWeight.Bold)
-        Switch(checked = state.personal.privacyMode, onCheckedChange = { vm.setPrivacyMode(it) })
-    }
-    Text(I18n.t(lang, "hidePersonal"), style = MaterialTheme.typography.bodySmall)
-}
 
 @Composable
 private fun MyBrigadeSettings(state: UiState, vm: GrafikViewModel) {

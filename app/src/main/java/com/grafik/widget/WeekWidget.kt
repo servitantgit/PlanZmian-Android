@@ -79,7 +79,7 @@ private fun WeekWidgetContent(personal: PersonalData, lang: String) {
             (0..6).forEach { i ->
                 val date = today.plusDays(i.toLong())
                 val info = ScheduleEngine.dayInfo(personal, date.year, date.monthValue, date.dayOfMonth, brigade)
-                val displayShift = if (personal.privacyMode) info.factoryShift else info.effectiveShift
+                val displayShift = info.effectiveShift
                 val color = getShiftColor(displayShift)
                 val isToday = i == 0
 
@@ -120,7 +120,7 @@ private fun WeekWidgetContent(personal: PersonalData, lang: String) {
                             )
                         )
                         val overtime = ScheduleEngine.overtimeBreakdown(personal, info.year, info.month, info.day, brigade)
-                        if (overtime.totalHours > 0.0 && !personal.privacyMode) {
+                        if (overtime.totalHours > 0.0) {
                             Box(
                                 modifier = GlanceModifier.fillMaxSize(),
                                 contentAlignment = Alignment.TopEnd

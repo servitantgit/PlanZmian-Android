@@ -139,8 +139,7 @@ private fun MonthWidgetContent(personal: PersonalData, lang: String, monthOffset
                         Spacer(modifier = GlanceModifier.defaultWeight())
                     } else {
                         val info = ScheduleEngine.dayInfo(personal, year, month, d, brigade)
-                        val isPrivacy = personal.privacyMode
-                        val displayShift = if (isPrivacy) info.factoryShift else info.effectiveShift
+                        val displayShift = info.effectiveShift
                         val baseColor = getShiftColor(displayShift)
                         val isToday = d == LocalDate.now().dayOfMonth && month == LocalDate.now().monthValue && year == LocalDate.now().year
 
@@ -177,7 +176,7 @@ private fun MonthWidgetContent(personal: PersonalData, lang: String, monthOffset
                                 )
                             }
                             val overtime = ScheduleEngine.overtimeBreakdown(personal, info.year, info.month, info.day, info.brigade)
-                            if (overtime.totalHours > 0.0 && !isPrivacy) {
+                            if (overtime.totalHours > 0.0) {
                                 Box(
                                     modifier = GlanceModifier.fillMaxSize(),
                                     contentAlignment = Alignment.TopEnd

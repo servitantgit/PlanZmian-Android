@@ -4,8 +4,7 @@
 
 The app stores personal calendar data in the Preferences DataStore file
 `files/datastore/grafik_prefs.preferences_pb`. This includes vacations, notes,
-overtime (before/after/weekend hours), custom shifts, vacation limits and pre-tracking vacation use per brigade, notification settings, privacy mode,
-colors, and country selection. The same DataStore also stores the selected
+overtime (before/after/weekend hours), custom shifts, vacation limits and pre-tracking vacation use per brigade, notification settings, colors, and country selection. The same DataStore also stores the selected
 brigade and language.
 
 ## Android Auto Backup and device transfer

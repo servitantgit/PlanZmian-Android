@@ -166,10 +166,6 @@ class PersonalRepository(private val context: Context) {
         update(refreshWidgets = true) { it.copy(cellOpacity = opacity.coerceIn(0f, 1f)) }
     }
 
-    suspend fun setPrivacyMode(enabled: Boolean) {
-        update { it.copy(privacyMode = enabled) }
-    }
-
     // refreshWidgets = false: widgets hardcode getShiftColor(), they don't read `customColors`.
     // If widgets ever support custom shift colors, flip this back to true.
     suspend fun setShiftColor(code: String, hex: Long) {

@@ -85,7 +85,6 @@ data class PersonalData(
     val cellSkin: String = "FULL_FILL", // FULL_FILL, CALM_STRIP, COLORED_OUTLINE
     /** Opacity (0..1) of the FULL_FILL cell background. 1 = fully opaque, 0 = invisible. */
     val cellOpacity: Float = 1f,
-    val privacyMode: Boolean = false,
     val customColors: Map<String, Long> = emptyMap(), // ShiftType.code -> Color hex
     /** Country id ("PL"/"UA") used to compute public holidays. */
     val country: String = "UA"
