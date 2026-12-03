@@ -154,7 +154,7 @@ class ShiftReminderWorker(
                 if (!info.effectiveShift.isWorking) continue
                 val startH = ShiftHours.startHour(info.effectiveShift) ?: continue
                 val start = LocalDateTime.of(date, LocalTime.of(startH, 0))
-                val notificationKey = ShiftReminderLogic.notificationKey(date, brigade.id, data.notifyLeadHours)
+                val notificationKey = ShiftReminderLogic.notificationKey(date, brigade.id, data.notifyLeadHours, startH)
                 if (
                     ShiftReminderLogic.isWithinWindow(now, start, data.notifyLeadHours) &&
                     !reminderPrefs.getBoolean(notificationKey, false) &&
