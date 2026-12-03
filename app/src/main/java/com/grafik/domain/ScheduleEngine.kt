@@ -79,7 +79,7 @@ object ScheduleEngine {
     /** Calendar vacation days on factory working shifts, excluding pre-tracking use. */
     fun vacationWorkingDaysUsed(data: PersonalData, year: Int, brigade: Brigade): Int =
         VacationCalculator.calendarWorkingDaysUsed(data, year, brigade) { date ->
-            factoryShift(date.year, date.monthValue, date.dayOfMonth, brigade)
+            scheduledShift(data, date.year, date.monthValue, date.dayOfMonth, brigade)
         }
 
     fun vacationPreUsed(data: PersonalData, brigade: Brigade): Int =
