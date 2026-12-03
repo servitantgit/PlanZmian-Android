@@ -640,7 +640,7 @@ private fun EditOvertimePalette(state: UiState, vm: GrafikViewModel) {
 private fun parseHours(s: String): Double? {
     val t = s.trim().replace(',', '.')
     if (t.isEmpty()) return null
-    return t.toDoubleOrNull()
+    return t.toDoubleOrNull()?.takeIf { it > 0.0 }
 }
 
 private fun formatHours(v: Double): String =
