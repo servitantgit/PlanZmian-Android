@@ -21,6 +21,12 @@ If either required document is missing or stale, repair it as part of the task. 
 - **Never change** namespace or application ID `com.grafik` as part of branding work. Android update compatibility depends on it.
 - Do not change the release signing identity or release process without explicit approval.
 
+## Branch and commit workflow
+
+- Work directly on `main` by default, as explicitly requested by the repository owner.
+- Do not create feature branches or pull requests unless the owner asks for them or a technical constraint makes direct work on `main` impossible.
+- Make small, logically grouped commits directly on `main`; run CI after each meaningful change and verify the exact commit.
+
 ## Change discipline
 
 - Make the smallest targeted change that fixes a demonstrated cause.
