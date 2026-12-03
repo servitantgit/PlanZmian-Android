@@ -23,9 +23,9 @@ class SchedulePrintHtmlTest {
     }
 
     @Test
-    fun printEscapesNotesAndHidesPersonalDataInPrivacyMode() {
+    fun printEscapesAndIncludesPersonalNotes() {
         val note = "<script>alert('x')</script>"
-        val normal = SchedulePrintHtml.build(
+        val html = SchedulePrintHtml.build(
             UiState(
                 view = AppView.MONTH,
                 year = 2026,
@@ -34,22 +34,11 @@ class SchedulePrintHtmlTest {
                 personal = PersonalData(notes = mapOf("2026-1-11" to note)),
             ),
         )
-        val privateHtml = SchedulePrintHtml.build(
-            UiState(
-                view = AppView.MONTH,
-                year = 2026,
-                month = 1,
-                brigade = Brigade.A,
-                personal = PersonalData(notes = mapOf("2026-1-11" to note), privacyMode = true),
-            ),
-        )
 
-        assertTrue(normal.contains("&lt;script&gt;"))
-        assertFalse(normal.contains("<script>alert"))
-        assertFalse(privateHtml.contains("alert"))
-        assertFalse(privateHtml.contains("<th>Note</th>"))
+        assertTrue(html.contains("&lt;script&gt;"))
+        assertFalse(html.contains("<script>alert"))
+        assertTrue(html.contains("<th>Note</th>"))
     }
-
     @Test
     fun yearModePrintIncludesAllTwelveMonths() {
         val html = SchedulePrintHtml.build(
