@@ -46,7 +46,7 @@ See [docs/RELEASING.md](docs/RELEASING.md) for one-time signing setup and releas
 
 ## Factory schedule data
 
-Factory schedules are loaded from the public PlanZmian API and cached locally. The bundled 2026 schedule remains available offline. See [docs/FACTORY_SCHEDULE_API.md](docs/FACTORY_SCHEDULE_API.md) for the data contract and fallback behavior.
+Factory schedules are loaded from the public PlanZmian API and cached locally. The bundled 2026 schedule remains available offline. See [docs/FACTORY_SCHEDULE_API.md](docs/FACTORY_SCHEDULE_API.md) for the data contract and fallback behavior. See [docs/PERSONAL_DATA_AND_BACKUP.md](docs/PERSONAL_DATA_AND_BACKUP.md) for local storage and backup behavior.
 
 ## In-app updates
 
