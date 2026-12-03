@@ -21,6 +21,7 @@ fun shiftColor(type: ShiftType): Color = when (type) {
     ShiftType.NIGHT -> ShiftNight
     ShiftType.VACATION -> ShiftVacation
     ShiftType.FREE -> ShiftFree
+    ShiftType.UNKNOWN -> Color(0xFF7F8C8DL)
 }
 
 private val LightColors = lightColorScheme(
