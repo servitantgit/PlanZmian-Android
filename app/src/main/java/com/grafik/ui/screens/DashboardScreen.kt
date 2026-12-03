@@ -81,8 +81,11 @@ fun DashboardScreen(state: UiState) {
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = if (displayShift == com.grafik.domain.ShiftType.FREE) I18n.t(lang, "dayOff")
-                               else I18n.shiftLabel(lang, displayShift.code),
+                        text = when (displayShift) {
+                            com.grafik.domain.ShiftType.FREE -> I18n.t(lang, "dayOff")
+                            com.grafik.domain.ShiftType.UNKNOWN -> I18n.t(lang, "noSchedule")
+                            else -> I18n.shiftLabel(lang, displayShift.code)
+                        },
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -114,8 +117,19 @@ fun DashboardScreen(state: UiState) {
             }
         }
 
-        // Shift handoff flow
-        ShiftHandoffFlowCard(state = state, cells = state.todayHandoff)
+        if (!state.isScheduleAvailable) {
+            Text(
+                text = I18n.t(lang, "noSchedule"),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+
+        // Shift handoff flow is meaningful only when the factory schedule is known.
+        if (state.isScheduleAvailable) {
+            ShiftHandoffFlowCard(state = state, cells = state.todayHandoff)
+        }
 
         // Next 7 Days (including today)
         Text(
@@ -191,13 +205,13 @@ fun DashboardScreen(state: UiState) {
         ) {
             StatCard(
                 title = I18n.t(lang, "vacLeft"),
-                value = "${state.vacationLeft}/${state.vacationLimit}",
+                value = if (state.isScheduleAvailable) "${state.vacationLeft}/${state.vacationLimit}" else "—",
                 subtitle = "${state.vacationUsedWorking} ${I18n.t(lang, "workingDays")}",
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
             StatCard(
                 title = I18n.t(lang, "untilFree"),
-                value = "$untilFree ${I18n.t(lang, "days")}",
+                value = if (state.isScheduleAvailable) "$untilFree ${I18n.t(lang, "days")}" else "—",
                 subtitle = " ", // Using single space for alignment
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
@@ -209,7 +223,7 @@ fun DashboardScreen(state: UiState) {
         ) {
             StatCard(
                 title = I18n.t(lang, "plannedHours") + " · ${I18n.monthName(lang, state.month)}",
-                value = "${state.plannedHours} h",
+                value = if (state.isScheduleAvailable) "${state.plannedHours} h" else "—",
                 modifier = Modifier.weight(1f).fillMaxHeight(),
             )
             StatCard(
