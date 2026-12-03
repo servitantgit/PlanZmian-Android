@@ -9,6 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertFalse
 import org.junit.Test
+import java.time.LocalDate
 import java.time.YearMonth
 
 class FactoryScheduleCatalogTest {
@@ -69,5 +70,18 @@ class FactoryScheduleCatalogTest {
 
         assertEquals(ShiftType.UNKNOWN, ScheduleEngine.factoryShift(2099, 1, 1, Brigade.A))
         assertEquals(ShiftType.MORNING, ScheduleEngine.effectiveShift(personal, 2099, 1, 1, Brigade.A))
+    }
+    @Test
+    fun daysUntilFreeIsUnknownWhenFactoryScheduleIsUnavailable() {
+        val missingDate = LocalDate.of(2099, 1, 1)
+
+        assertNull(ScheduleEngine.daysUntilFree(PersonalData(), Brigade.A, missingDate))
+    }
+
+    @Test
+    fun daysUntilFreeStillCountsKnownWorkingDays() {
+        val from = LocalDate.of(2026, 1, 11)
+
+        assertEquals(4, ScheduleEngine.daysUntilFree(PersonalData(), Brigade.A, from))
     }
 }
