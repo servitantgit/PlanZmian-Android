@@ -201,13 +201,16 @@ private fun TableCell(state: UiState, info: DayInfo, isToday: Boolean, todayColo
             Box(Modifier.align(Alignment.BottomEnd).size(4.dp).background(baseColor, CircleShape))
         }
 
-        if (info.overtime?.hasAny == true && !isPrivacy) {
+        val overtime = ScheduleEngine.overtimeBreakdown(
+            state.personal, info.year, info.month, info.day, info.brigade
+        )
+        if (overtime.totalHours > 0.0 && !isPrivacy) {
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
                     .padding(1.dp)
                     .size(4.dp)
-                    .background(state.overtimeRateColor(info.overtime.ratePercent), CircleShape)
+                    .background(state.overtimeRateColor(overtime.highestRate), CircleShape)
             )
         }
     }
