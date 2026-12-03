@@ -17,7 +17,7 @@ val ShiftVacation = Color(0xFF1ABC9CL) // Teal
 val ShiftFree = Color(0xFF34495EL) // Gray/Dark
 
 fun shiftContentColor(background: Color): Color =
-    if (background.luminance() > 0.5f) Color(0xFF212121L) else Color.White
+    if (background.luminance() > 0.21f) Color(0xFF212121L) else Color.White
 
 fun shiftColor(type: ShiftType): Color = when (type) {
     ShiftType.MORNING -> ShiftMorning

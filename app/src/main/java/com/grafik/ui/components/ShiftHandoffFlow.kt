@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -28,6 +27,7 @@ import androidx.compose.ui.unit.sp
 import com.grafik.domain.HandoffCell
 import com.grafik.domain.HandoffCellType
 import com.grafik.ui.UiState
+import com.grafik.ui.theme.shiftContentColor
 import com.grafik.util.I18n
 
 /**
@@ -95,7 +95,7 @@ private fun HandoffCellView(state: UiState, cell: HandoffCell, modifier: Modifie
     } else {
         state.shiftColor(cell.shift)
     }
-    val onColor = if (bg.luminance() > 0.5f) Color(0xFF212121L) else Color.White
+    val onColor = shiftContentColor(bg)
 
     Box(
         modifier = modifier

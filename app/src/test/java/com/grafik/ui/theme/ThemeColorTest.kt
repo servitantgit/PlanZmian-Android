@@ -11,6 +11,11 @@ class ThemeColorTest {
     }
 
     @Test
+    fun mediumShiftBackgroundUsesDarkForeground() {
+        assertEquals(Color(0xFF212121L), shiftContentColor(Color(0xFF3498DBL)))
+    }
+
+    @Test
     fun darkShiftBackgroundUsesLightForeground() {
         assertEquals(Color.White, shiftContentColor(Color(0xFF34495EL)))
     }
