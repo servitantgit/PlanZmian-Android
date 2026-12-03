@@ -313,23 +313,51 @@ private fun SkinOption(title: String, subtitle: String, selected: Boolean, onCli
 @Composable
 private fun VacationSettings(state: UiState, vm: GrafikViewModel) {
     val lang = state.language
-    var limitText by remember { mutableStateOf(state.vacationLimit.toString()) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    var limitText by remember(state.vacationLimit) { mutableStateOf(state.vacationLimit.toString()) }
+    var preUsedText by remember(state.vacationPreUsed) { mutableStateOf(state.vacationPreUsed.toString()) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(I18n.t(lang, "vacLimitHint"))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("${I18n.t(lang, "daysForBrigade")} ${state.brigade.id}", fontWeight = FontWeight.Bold)
-            Spacer(Modifier.width(16.dp))
+            Text(
+                "${I18n.t(lang, "daysForBrigade")} ${state.brigade.id}",
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
             OutlinedTextField(
                 value = limitText,
-                onValueChange = { 
-                    limitText = it.filter { c -> c.isDigit() }
-                    it.toIntOrNull()?.let { vm.setVacationLimit(it) }
+                onValueChange = {
+                    limitText = it.filter(Char::isDigit)
+                    it.toIntOrNull()?.let(vm::setVacationLimit)
                 },
-                modifier = Modifier.width(80.dp),
+                modifier = Modifier.width(88.dp),
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
         }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                I18n.t(lang, "vacationPreUsed"),
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedTextField(
+                value = preUsedText,
+                onValueChange = {
+                    preUsedText = it.filter(Char::isDigit)
+                    it.toIntOrNull()?.let(vm::setVacationPreUsed)
+                },
+                modifier = Modifier.width(88.dp),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            )
+        }
+        Text(
+            "${I18n.t(lang, "vacUsed")}: ${state.vacationUsedTotal} / ${state.vacationLimit} · " +
+                "${I18n.t(lang, "vacLeft")}: ${state.vacationLeft}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+        )
     }
 }
 
