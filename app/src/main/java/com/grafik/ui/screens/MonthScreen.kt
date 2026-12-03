@@ -536,9 +536,11 @@ private fun EditOvertimePalette(state: UiState, vm: GrafikViewModel) {
         ScheduleEngine.dayInfo(state.personal, state.year, state.month, day, state.brigade)
     }
     val factoryFree = selectedInfo?.factoryShift == ShiftType.FREE
-    val canEditBeforeAfter = selectedInfo?.let {
+    val scheduledWorking = selectedInfo?.let {
         ScheduleEngine.scheduledShift(state.personal, it.year, it.month, it.day, it.brigade).isWorking
-    } == true && !factoryFree
+    } == true
+    val canEditBeforeAfter = scheduledWorking
+    val canEditWeekend = factoryFree && !scheduledWorking
 
     var beforeText by remember(selectedDay) {
         mutableStateOf(state.otDefaultBefore?.let { formatHours(it) }.orEmpty())
@@ -579,7 +581,7 @@ private fun EditOvertimePalette(state: UiState, vm: GrafikViewModel) {
 
         when {
             selectedDay == null -> Text(I18n.t(lang, "editHint"))
-            factoryFree -> {
+            canEditWeekend -> {
                 OutlinedTextField(
                     value = weekendText,
                     onValueChange = {
@@ -628,7 +630,7 @@ private fun EditOvertimePalette(state: UiState, vm: GrafikViewModel) {
         Button(
             onClick = { vm.finishOvertimeEditMode() },
             modifier = Modifier.fillMaxWidth(),
-            enabled = selectedDay != null && (factoryFree || canEditBeforeAfter),
+            enabled = selectedDay != null && (canEditWeekend || canEditBeforeAfter),
         ) {
             Icon(Icons.Default.Done, null)
             Spacer(Modifier.width(6.dp))
