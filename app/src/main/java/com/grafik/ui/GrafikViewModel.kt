@@ -239,11 +239,7 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
                 else -> return@launch
             }
             repo.setCustomShift(s.year, s.month, day, s.brigade, code)
-            val overtime = s.personal.overtimes[otKey(s.year, s.month, day, s.brigade.id)]
-            if ((overtime?.weekendHours ?: 0.0) > 0.0) {
-                val remaining = OvertimeEntry(overtime?.beforeHours, overtime?.afterHours)
-                repo.setOvertime(s.year, s.month, day, s.brigade, remaining.takeIf { it.hasAny })
-            }
+            clearWeekendHours(s, day)
             selectedDay.value = day
         }
     }
@@ -389,13 +385,24 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
             val idx = codes.indexOf(current.code)
             val next = codes[(idx + 1) % codes.size]
             repo.setCustomShift(s.year, s.month, day, s.brigade, if (next.isEmpty()) null else next)
+            clearWeekendHours(s, day)
         }
     }
 
     /** Set a specific shift code ("R"/"P"/"N") for the day, or null to reset to factory. */
     fun setCustomShift(day: Int, code: String?) {
         viewModelScope.launch {
-            repo.setCustomShift(state.value.year, state.value.month, day, state.value.brigade, code)
+            val s = state.value
+            repo.setCustomShift(s.year, s.month, day, s.brigade, code)
+            clearWeekendHours(s, day)
+        }
+    }
+
+    private suspend fun clearWeekendHours(s: UiState, day: Int) {
+        val overtime = s.personal.overtimes[otKey(s.year, s.month, day, s.brigade.id)]
+        if ((overtime?.weekendHours ?: 0.0) > 0.0) {
+            val remaining = OvertimeEntry(overtime?.beforeHours, overtime?.afterHours)
+            repo.setOvertime(s.year, s.month, day, s.brigade, remaining.takeIf { it.hasAny })
         }
     }
 
