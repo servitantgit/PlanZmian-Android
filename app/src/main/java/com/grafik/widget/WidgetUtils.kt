@@ -26,7 +26,5 @@ fun overtimeColor(rate: Int): Color = when (rate) {
     else -> Color(0xFF95A5A6L) // gray (50%)
 }
 
-fun widgetTextColor(background: Color): ColorProvider {
-    val content = shiftContentColor(background)
-    return ColorProvider(day = content, night = content)
-}
+fun widgetTextColor(background: Color) =
+    ColorProvider(day = shiftContentColor(background), night = shiftContentColor(background))
