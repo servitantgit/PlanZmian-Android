@@ -19,7 +19,7 @@ Source root: `app/src/main/java/com/grafik/`
 | Area | Main files | Responsibility |
 |---|---|---|
 | Entry point | `MainActivity.kt` | Android activity and Compose app entry |
-| Domain | `domain/Models.kt`, `ScheduleEngine.kt`, `HandoffLogic.kt`, `Holidays.kt`, `domain/schedule/ShiftResolver.kt`, `domain/vacation/VacationCalculator.kt`, `domain/overtime/OvertimeCalculator.kt` | Small `ScheduleEngine` facade over pure shift, vacation and overtime rules |
+| Domain | `domain/Models.kt`, `ScheduleEngine.kt`, `HandoffLogic.kt`, `Holidays.kt`, `domain/schedule/ShiftResolver.kt`, `domain/vacation/VacationCalculator.kt`, `domain/overtime/OvertimeCalculator.kt` | Small `ScheduleEngine` facade over pure shift, vacation and overtime rules; see [SCHEDULE_LOGIC.md](SCHEDULE_LOGIC.md) |
 | Factory schedule data | `data/Schedule2026.kt`, `FactoryScheduleCatalog.kt`, `RemoteScheduleRepository.kt` | Bundled fallback, validated year catalog, remote API/cache |
 | Personal data | `data/PersonalRepository.kt`, `data/PersonalDataJson.kt` | Preferences DataStore and personal JSON validation |
 | View state | `ui/GrafikViewModel.kt`, `ui/UiState.kt` | State, orchestration, schedule refresh and sync events |
