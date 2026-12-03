@@ -11,6 +11,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -96,6 +97,7 @@ import com.grafik.ui.screens.MonthScreen
 import com.grafik.ui.screens.SettingsScreen
 import com.grafik.ui.screens.TableScreen
 import com.grafik.ui.share.ShareLinkBuilder
+import com.grafik.domain.export.IcsExporter
 import com.grafik.ui.theme.GrafikTheme
 import com.grafik.util.I18n
 import com.grafik.widget.publishWidgetPreviews
@@ -131,9 +133,25 @@ fun GrafikApp(vm: GrafikViewModel) {
     val context = LocalContext.current
     var drawerOpen by remember { mutableStateOf(false) }
     var showShareDialog by remember { mutableStateOf(false) }
+    var showExportDialog by remember { mutableStateOf(false) }
     var showEditChoice by remember { mutableStateOf(false) }
 
     BackHandler(enabled = drawerOpen) { drawerOpen = false }
+
+    val icsLauncher = rememberLauncherForActivityResult(CreateDocument("text/calendar")) { uri ->
+        if (uri != null) {
+            val ics = IcsExporter.build(state.personal, state.year, state.brigade)
+            runCatching {
+                val output = context.contentResolver.openOutputStream(uri)
+                    ?: error("Unable to open export destination")
+                output.bufferedWriter(Charsets.UTF_8).use { it.write(ics) }
+            }.onSuccess {
+                android.widget.Toast.makeText(context, I18n.t(lang, "exportSuccess"), android.widget.Toast.LENGTH_LONG).show()
+            }.onFailure {
+                android.widget.Toast.makeText(context, I18n.t(lang, "exportFailed"), android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     val driveSync = remember { com.grafik.sync.GoogleDriveService(context) }
     @Suppress("DEPRECATION")
@@ -404,6 +422,12 @@ fun GrafikApp(vm: GrafikViewModel) {
                     onClick = { showShareDialog = true; drawerOpen = false },
                     icon = { Icon(Icons.Default.Share, null) }
                 )
+                NavigationDrawerItem(
+                    label = { Text(I18n.t(lang, "exportCenterTitle")) },
+                    selected = false,
+                    onClick = { showExportDialog = true; drawerOpen = false },
+                    icon = { Icon(Icons.Default.FileDownload, null) }
+                )
             }
         }
     }
@@ -419,6 +443,15 @@ fun GrafikApp(vm: GrafikViewModel) {
 
     if (showShareDialog) {
         ShareAppDialog(state, onDismiss = { showShareDialog = false })
+    }
+    if (showExportDialog) {
+        ExportCenterDialog(
+            state = state,
+            onExportIcs = {
+                icsLauncher.launch("planzmian_${state.brigade.id}_${state.year}.ics")
+            },
+            onDismiss = { showExportDialog = false },
+        )
     }
 }
 
