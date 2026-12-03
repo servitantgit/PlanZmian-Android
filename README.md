@@ -15,7 +15,7 @@ Native Android app for a 4-brigade / 3-shift factory schedule.
 - Overtime calculations
 - Notes with auto-save
 - Shift notifications and home-screen widgets
-- Google Drive synchronization
+- Google Drive synchronization with validation before backup restore and protection against overwriting corrupted personal data
 - Remote factory schedule updates from the PlanZmian web API, with validated offline cache and bundled 2026 fallback
 
 ## Open in Android Studio
