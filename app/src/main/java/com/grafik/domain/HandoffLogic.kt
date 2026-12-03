@@ -1,5 +1,8 @@
 package com.grafik.domain
 
+import com.grafik.domain.overtime.OvertimeBreakdown
+import com.grafik.domain.overtime.OvertimeCalculator
+import com.grafik.domain.overtime.OvertimePosition
 import java.time.LocalDate
 
 /**
@@ -19,6 +22,7 @@ data class HandoffCell(
     /** The brigade whose shift is shown for PREV_SHIFT / NEXT_SHIFT cells; null for own cells. */
     val brigade: Brigade? = null,
     val overtime: OvertimeEntry? = null,
+    val overtimeBreakdown: OvertimeBreakdown? = null,
     /** i18n key of the relative day label ("relYest"/"relToday"/"relTmrw"), or null. */
     val tagKey: String? = null,
 ) {
@@ -59,6 +63,7 @@ object HandoffLogic {
                 date = ref,
                 shift = currentShift,
                 overtime = it,
+                overtimeBreakdown = OvertimeCalculator.categorize(ref, currentShift, OvertimePosition.BEFORE, it.beforeHours ?: 0.0, current.holiday != null),
             )
         }
 
@@ -78,6 +83,7 @@ object HandoffLogic {
                 date = ref,
                 shift = currentShift,
                 overtime = it,
+                overtimeBreakdown = OvertimeCalculator.categorize(ref, currentShift, OvertimePosition.AFTER, it.afterHours ?: 0.0, current.holiday != null),
             )
         }
 
