@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.grafik.data.PersonalRepository
+import com.grafik.data.RemoteScheduleRepository
 import com.grafik.domain.AppView
 import com.grafik.domain.Brigade
 import com.grafik.domain.OvertimeEntry
@@ -27,6 +28,8 @@ import kotlin.time.Duration.Companion.milliseconds
 class GrafikViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repo = PersonalRepository(application)
+    private val remoteSchedule = RemoteScheduleRepository(application)
+    private val scheduleVersion = MutableStateFlow(0L)
     private val driveSync = GoogleDriveService(application)
 
     private val _syncEvents = MutableSharedFlow<SyncEvent>()
@@ -38,7 +41,7 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private val view = MutableStateFlow(AppView.DASHBOARD)
-    private val year = MutableStateFlow(2026)
+    private val year = MutableStateFlow(LocalDate.now().year)
     private val month = MutableStateFlow(LocalDate.now().monthValue)
     private val selectedDay = MutableStateFlow<Int?>(null)
     private val vacationWarning = MutableStateFlow<String?>(null)
@@ -54,6 +57,11 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
     private val settingsSubScreen = MutableStateFlow("main")
 
     init {
+        remoteSchedule.applyCached()
+        scheduleVersion.value++
+        viewModelScope.launch {
+            if (remoteSchedule.refresh()) scheduleVersion.value++
+        }
         @Suppress("DEPRECATION")
         viewModelScope.launch {
             val account = com.google.android.gms.auth.api.signin.GoogleSignIn.getLastSignedInAccount(getApplication())
@@ -78,8 +86,9 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
             combine(isYearMode, isEditMode, editBrush) { y, e, b -> Triple(y, e, b) },
             combine(isOvertimeEditMode, otEditRate, otDefaultBefore, otDefaultAfter) { o, r, b, a -> OtUi(o, r, b, a) }
         ) { (y, e, b), ot -> EditUi(y, e, b, ot) },
-        combine(themeMode, userEmail, settingsSubScreen) { t, e, s -> Triple(t, e, s) }
-    ) { basic, n, warn, yrEdit, extra ->
+        combine(themeMode, userEmail, settingsSubScreen) { t, e, s -> Triple(t, e, s) },
+        scheduleVersion
+    ) { basic, n, warn, yrEdit, extra, _ ->
         val (brigade, personal, language) = basic
         val (yrMode, edit, brush, ot) = yrEdit
         val (thm, email, subScreen) = extra
