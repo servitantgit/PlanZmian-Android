@@ -52,6 +52,10 @@ Factory schedules are loaded from the public PlanZmian API and cached locally. T
 
 Open **Settings → App updates** to check the latest stable GitHub Release. If a newer APK is available, the app opens its download in the browser; Android then asks you to confirm installation. Updates are signed with the same private PlanZmian release key.
 
+## Project documentation
+
+Before changing code, read [docs/AGENT.md](docs/AGENT.md) and [docs/PROJECT_DOCS.md](docs/PROJECT_DOCS.md). The first defines the required development workflow and constraints; the second records architecture, data flows, current status, and the agreed roadmap.
+
 ## Repository
 
 https://github.com/servitantgit/PlanZmian-Android
