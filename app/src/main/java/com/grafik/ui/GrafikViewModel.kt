@@ -49,7 +49,7 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
     private val isEditMode = MutableStateFlow(false)
     private val editBrush = MutableStateFlow<String?>(null)
     private val isOvertimeEditMode = MutableStateFlow(false)
-    private val otEditRate = MutableStateFlow(50)
+    private val otDefaultWeekend = MutableStateFlow<Double?>(null)
     private val otDefaultBefore = MutableStateFlow<Double?>(null)
     private val otDefaultAfter = MutableStateFlow<Double?>(null)
     private val themeMode = MutableStateFlow(ThemeMode.SYSTEM)
@@ -75,7 +75,7 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
 
     data class Nav(val view: AppView, val year: Int, val month: Int, val day: Int?)
 
-    private data class OtUi(val enabled: Boolean, val rate: Int, val before: Double?, val after: Double?)
+    private data class OtUi(val enabled: Boolean, val before: Double?, val after: Double?, val weekend: Double?)
     private data class EditUi(val yearMode: Boolean, val editMode: Boolean, val brush: String?, val ot: OtUi)
 
     private val nav: Flow<Nav> = combine(view, year, month, selectedDay) { v, y, m, d ->
@@ -88,7 +88,7 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
         vacationWarning,
         combine(
             combine(isYearMode, isEditMode, editBrush) { y, e, b -> Triple(y, e, b) },
-            combine(isOvertimeEditMode, otEditRate, otDefaultBefore, otDefaultAfter) { o, r, b, a -> OtUi(o, r, b, a) }
+            combine(isOvertimeEditMode, otDefaultBefore, otDefaultAfter, otDefaultWeekend) { o, b, a, w -> OtUi(o, b, a, w) }
         ) { (y, e, b), ot -> EditUi(y, e, b, ot) },
         combine(themeMode, userEmail, settingsSubScreen, scheduleVersion) { t, e, s, _ -> Triple(t, e, s) }
     ) { basic, n, warn, yrEdit, extra ->
@@ -108,7 +108,7 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
             isEditMode = edit,
             editBrush = brush,
             isOvertimeEditMode = ot.enabled,
-            otEditRate = ot.rate,
+            otDefaultWeekend = ot.weekend,
             otDefaultBefore = ot.before,
             otDefaultAfter = ot.after,
             themeMode = thm,
@@ -150,9 +150,9 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
         if (day != null) {
             loadOvertimeForDay(day)
         } else {
-            otEditRate.value = 50
             otDefaultBefore.value = null
             otDefaultAfter.value = null
+            otDefaultWeekend.value = null
         }
     }
 
@@ -168,14 +168,14 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
         if (day != null) {
             viewModelScope.launch {
                 val s = state.value
-                val rate = otEditRate.value
                 val before = otDefaultBefore.value
                 val after = otDefaultAfter.value
-                if (rate <= 0) {
-                    repo.setOvertime(s.year, s.month, day, s.brigade, null)
-                } else {
-                    repo.setOvertime(s.year, s.month, day, s.brigade, OvertimeEntry(before, after, rate))
+                val weekend = otDefaultWeekend.value
+                if ((weekend ?: 0.0) > 0.0) {
+                    repo.setCustomShift(s.year, s.month, day, s.brigade, null)
                 }
+                val entry = OvertimeEntry(before, after, weekend)
+                repo.setOvertime(s.year, s.month, day, s.brigade, entry.takeIf { it.hasAny })
             }
         }
         isOvertimeEditMode.value = false
@@ -186,11 +186,6 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
         editBrush.value = code
     }
 
-    /** Set the overtime rate for the day being edited: 50/100/200, or 0 to clear overtime. */
-    fun setOtEditRate(rate: Int) {
-        otEditRate.value = rate
-    }
-
     /** Set the "before" hours for the day being edited, or null to leave empty. */
     fun setOtDefaultBefore(h: Double?) {
         otDefaultBefore.value = h
@@ -199,6 +194,11 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
     /** Set the "after" hours for the day being edited, or null to leave empty. */
     fun setOtDefaultAfter(h: Double?) {
         otDefaultAfter.value = h
+    }
+
+    /** Set hours worked on a factory-free day without adding a full shift. */
+    fun setOtDefaultWeekend(h: Double?) {
+        otDefaultWeekend.value = h
     }
 
     /** In edit mode, apply the currently selected brush to a day. If no brush is selected, just select the day. */
@@ -237,9 +237,9 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
         val s = state.value
         val info = ScheduleEngine.dayInfo(s.personal, s.year, s.month, day, s.brigade)
         val ot = info.overtime
-        otEditRate.value = ot?.ratePercent ?: 50
         otDefaultBefore.value = ot?.beforeHours
         otDefaultAfter.value = ot?.afterHours
+        otDefaultWeekend.value = ot?.weekendHours
     }
 
     // --- Google Drive Sync ---
@@ -340,6 +340,10 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch { repo.setVacationLimit(state.value.brigade, limit) }
     }
 
+    fun setVacationPreUsed(days: Int) {
+        viewModelScope.launch { repo.setVacationPreUsed(state.value.brigade, days) }
+    }
+
     fun onNoteChanged(day: Int, text: String) {
         noteJob?.cancel()
         noteJob = viewModelScope.launch {
@@ -348,22 +352,11 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun setOvertime(day: Int, before: Double?, after: Double?, rate: Int) {
+    fun setOvertime(day: Int, before: Double?, after: Double?, weekend: Double?) {
         viewModelScope.launch {
-            val entry = OvertimeEntry(before, after, rate)
-            repo.setOvertime(state.value.year, state.value.month, day, state.value.brigade, entry)
+            val entry = OvertimeEntry(before, after, weekend)
+            repo.setOvertime(state.value.year, state.value.month, day, state.value.brigade, entry.takeIf { it.hasAny })
         }
-    }
-
-    fun suggestOtRate(day: Int): Int {
-        val s = state.value
-        val factory = ScheduleEngine.factoryShift(s.year, s.month, day, s.brigade)
-        val isHoliday = ScheduleEngine.isHoliday(s.personal, s.year, s.month, day)
-        return OvertimeLogic.suggestRate(
-            factoryShift = factory,
-            isSunday = ScheduleEngine.isSunday(s.year, s.month, day),
-            isHoliday = isHoliday,
-        ).percent
     }
 
     fun cycleCustomShift(day: Int) {
