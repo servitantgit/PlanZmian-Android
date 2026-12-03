@@ -95,7 +95,7 @@ object ScheduleEngine {
 
     fun vacationRemaining(data: PersonalData, year: Int, brigade: Brigade): Int =
         VacationCalculator.remaining(data, year, brigade) { date ->
-            factoryShift(date.year, date.monthValue, date.dayOfMonth, brigade)
+            scheduledShift(data, date.year, date.monthValue, date.dayOfMonth, brigade)
         }
 
     fun wouldExceedVacationLimit(
