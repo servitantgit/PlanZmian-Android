@@ -45,8 +45,17 @@ class PersonalDataJsonTest {
 
     @Test
     fun rejectsFieldsWithWrongTypes() {
-        assertThrows(IllegalArgumentException::class.java) {
-            PersonalDataJson.decode("""{"notes":[]}""")
+        val invalidJson = listOf(
+            """{"notes":[]}""",
+            """{"notes":{"2026-12-3":42}}""",
+            """{"notificationsEnabled":"true"}""",
+            """{"vacations":{"A":["2026-12-4",false]}}"""
+        )
+
+        invalidJson.forEach { json ->
+            assertThrows(IllegalArgumentException::class.java) {
+                PersonalDataJson.decode(json)
+            }
         }
     }
 }
