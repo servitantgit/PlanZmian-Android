@@ -29,10 +29,10 @@ class ShiftReminderLogicTest {
     @Test
     fun notificationKeyIsSpecificToDateBrigadeAndLeadTime() {
         val date = LocalDate.of(2026, 12, 4)
-        assertEquals("sent_2026-12-04_A_2", ShiftReminderLogic.notificationKey(date, "A", 2))
+        assertEquals("sent_2026-12-04_A_2_6", ShiftReminderLogic.notificationKey(date, "A", 2, 6))
         assertFalse(
             ShiftReminderLogic.notificationKey(date, "A", 2) ==
-                ShiftReminderLogic.notificationKey(date, "B", 2),
+                ShiftReminderLogic.notificationKey(date, "B", 2, 6),
         )
     }
 }
