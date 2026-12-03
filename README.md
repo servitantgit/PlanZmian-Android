@@ -43,6 +43,10 @@ Release builds are created by GitHub Actions when a tag matching `v*` is pushed.
 
 See [docs/RELEASING.md](docs/RELEASING.md) for one-time signing setup and release instructions. The signing keystore is not stored in this repository.
 
+## In-app updates
+
+Open **Settings → App updates** to check the latest stable GitHub Release. If a newer APK is available, the app opens its download in the browser; Android then asks you to confirm installation. Updates are signed with the same private PlanZmian release key.
+
 ## Repository
 
 https://github.com/servitantgit/PlanZmian-Android

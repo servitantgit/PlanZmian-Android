@@ -189,6 +189,7 @@ fun GrafikApp(vm: GrafikViewModel) {
                                     "myBrigade" -> "myBrigade"
                                     "country" -> "country"
                                     "cloud" -> "cloudSync"
+                                    "updates" -> "appUpdates"
                                     else -> "settings"
                                 }
                             }

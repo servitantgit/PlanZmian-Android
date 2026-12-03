@@ -30,6 +30,10 @@ The signing archive delivered to the repository owner contains the keystore, cre
 
 The release workflow fails before building if any signing secret is missing. It never falls back to a debug key.
 
+## In-app update behavior
+
+The app checks the latest stable release through the GitHub Releases API. The release must contain an asset named `app-release.apk`; the app compares the release tag version with the installed `versionName`. The user starts the check from **Settings → App updates** and downloads the APK through the browser. Android handles the installation confirmation. Keep the application ID and release signing key unchanged so updates can be installed over the existing app.
+
 ## Local signed release build
 
 Set the same four environment variables locally, set `ANDROID_KEYSTORE_FILE` to the local keystore path, then run:

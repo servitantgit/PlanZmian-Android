@@ -1,6 +1,7 @@
 package com.grafik.ui.screens
 
 import android.content.Context
+import android.content.Intent
 import android.media.Ringtone
 import android.media.RingtoneManager
 import android.net.Uri
@@ -64,6 +65,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,12 +79,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import com.grafik.domain.Brigade
 import com.grafik.domain.Country
 import com.grafik.domain.ShiftType
 import com.grafik.ui.GrafikViewModel
 import com.grafik.ui.UiState
 import com.grafik.util.I18n
+import com.grafik.update.UpdateChecker
+import com.grafik.update.UpdateCheckResult
 
 @Composable
 fun SettingsScreen(state: UiState, vm: GrafikViewModel) {
@@ -106,6 +111,7 @@ fun SettingsScreen(state: UiState, vm: GrafikViewModel) {
             "myBrigade" -> MyBrigadeSettings(state, vm)
             "country" -> CountrySettings(state, vm)
             "cloud" -> CloudSyncSettings(state, vm)
+            "updates" -> AppUpdatesSettings(state.language)
         }
     }
 }
@@ -163,6 +169,12 @@ private fun MainSettingsList(state: UiState, onNavigate: (String) -> Unit) {
         title = I18n.t(lang, "cloudSync"),
         subtitle = I18n.t(lang, "cloudSyncDesc"),
         onClick = { onNavigate("cloud") }
+    )
+    SettingsItem(
+        icon = Icons.Default.CloudDownload,
+        title = I18n.t(lang, "appUpdates"),
+        subtitle = I18n.t(lang, "appUpdatesDesc"),
+        onClick = { onNavigate("updates") }
     )
     SettingsItem(
         icon = Icons.Default.Language,
@@ -524,6 +536,72 @@ private fun LanguageSettings(state: UiState, vm: GrafikViewModel) {
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
+    }
+}
+
+
+@Composable
+private fun AppUpdatesSettings(lang: String) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val currentVersion = remember {
+        runCatching {
+            @Suppress("DEPRECATION")
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "?"
+        }.getOrDefault("?")
+    }
+    var checking by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<UpdateCheckResult?>(null) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("${I18n.t(lang, "currentVersion")}: $currentVersion")
+        Button(
+            onClick = {
+                checking = true
+                result = null
+                scope.launch {
+                    result = UpdateChecker.check(context)
+                    checking = false
+                }
+            },
+            enabled = !checking,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(I18n.t(lang, if (checking) "checkingUpdates" else "checkForUpdates"))
+        }
+
+        when (val checked = result) {
+            is UpdateCheckResult.Available -> {
+                Text(
+                    "${I18n.t(lang, "updateAvailable")}: ${checked.version}",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
+                if (checked.notes.isNotBlank()) {
+                    Text(I18n.t(lang, "releaseNotes"), fontWeight = FontWeight.Bold)
+                    Text(checked.notes, style = MaterialTheme.typography.bodySmall)
+                }
+                Text(I18n.t(lang, "updateInstallHint"), style = MaterialTheme.typography.bodySmall)
+                Button(
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(checked.downloadUrl))
+                        context.startActivity(intent)
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Default.CloudDownload, null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(I18n.t(lang, "downloadUpdate"))
+                }
+            }
+            UpdateCheckResult.UpToDate -> Text(I18n.t(lang, "noUpdatesAvailable"))
+            UpdateCheckResult.NoRelease -> Text(I18n.t(lang, "noPublishedRelease"))
+            UpdateCheckResult.Failed -> Text(
+                I18n.t(lang, "updateCheckFailed"),
+                color = MaterialTheme.colorScheme.error
+            )
+            null -> Unit
+        }
     }
 }
 

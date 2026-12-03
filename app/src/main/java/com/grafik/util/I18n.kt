@@ -139,6 +139,18 @@ object I18n {
         "holidayWomensDay" to "Women's Day",
         "holidayVictoryDay" to "Victory Day",
         "holidayDefendersDay" to "Defenders' Day",
+        "appUpdates" to "App updates",
+        "appUpdatesDesc" to "Check for and download new versions",
+        "currentVersion" to "Installed version",
+        "checkForUpdates" to "Check for updates",
+        "checkingUpdates" to "Checking for updates…",
+        "updateAvailable" to "New version available",
+        "noUpdatesAvailable" to "You have the latest version.",
+        "noPublishedRelease" to "No published releases yet.",
+        "updateCheckFailed" to "Could not check for updates. Check your internet connection and try again.",
+        "downloadUpdate" to "Download update",
+        "releaseNotes" to "Release notes",
+        "updateInstallHint" to "The APK will open in your browser. Download it, then confirm installation. Android may ask permission to install apps from that source.",
     )
 
     private val uk = mapOf(
@@ -272,6 +284,18 @@ object I18n {
         "holidayWomensDay" to "Жіночий день",
         "holidayVictoryDay" to "День Перемоги",
         "holidayDefendersDay" to "День захисників",
+        "appUpdates" to "Оновлення застосунку",
+        "appUpdatesDesc" to "Перевірити та завантажити нову версію",
+        "currentVersion" to "Встановлена версія",
+        "checkForUpdates" to "Перевірити оновлення",
+        "checkingUpdates" to "Перевіряємо оновлення…",
+        "updateAvailable" to "Доступна нова версія",
+        "noUpdatesAvailable" to "У вас найновіша версія.",
+        "noPublishedRelease" to "Опублікованих релізів ще немає.",
+        "updateCheckFailed" to "Не вдалося перевірити оновлення. Перевірте підключення до інтернету та повторіть спробу.",
+        "downloadUpdate" to "Завантажити оновлення",
+        "releaseNotes" to "Що нового",
+        "updateInstallHint" to "APK відкриється у браузері. Завантажте його та підтвердьте встановлення. Android може попросити дозвіл на встановлення застосунків із цього джерела.",
     )
 
     private val pl = mapOf(
@@ -405,6 +429,18 @@ object I18n {
         "holidayWomensDay" to "Dzień Kobiet",
         "holidayVictoryDay" to "Dzień Zwycięstwa",
         "holidayDefendersDay" to "Dzień Obrońców",
+        "appUpdates" to "Aktualizacje aplikacji",
+        "appUpdatesDesc" to "Sprawdź i pobierz nową wersję",
+        "currentVersion" to "Zainstalowana wersja",
+        "checkForUpdates" to "Sprawdź aktualizacje",
+        "checkingUpdates" to "Sprawdzanie aktualizacji…",
+        "updateAvailable" to "Dostępna nowa wersja",
+        "noUpdatesAvailable" to "Masz najnowszą wersję.",
+        "noPublishedRelease" to "Nie opublikowano jeszcze żadnego wydania.",
+        "updateCheckFailed" to "Nie można sprawdzić aktualizacji. Sprawdź połączenie z internetem i spróbuj ponownie.",
+        "downloadUpdate" to "Pobierz aktualizację",
+        "releaseNotes" to "Informacje o wydaniu",
+        "updateInstallHint" to "Plik APK otworzy się w przeglądarce. Pobierz go i potwierdź instalację. Android może poprosić o zgodę na instalowanie aplikacji z tego źródła.",
     )
 
     fun t(lang: String, key: String): String {
