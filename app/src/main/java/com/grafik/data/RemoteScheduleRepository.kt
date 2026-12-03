@@ -48,12 +48,14 @@ class RemoteScheduleRepository(context: Context) {
         }
     }
 
-    fun applyCached() {
-        val body = preferences.getString(KEY_CACHE, null) ?: return
-        runCatching {
+    fun applyCached(): Boolean {
+        val body = preferences.getString(KEY_CACHE, null) ?: return false
+        return runCatching {
             val updates = parseYears(JsonParser.parseString(body).asJsonObject)
+            if (updates.isEmpty()) return@runCatching false
             FactoryScheduleCatalog.applyRemote(updates)
-        }
+            true
+        }.getOrDefault(false)
     }
 
     private fun parseYears(root: JsonObject): Map<Int, FactoryScheduleYear> {
