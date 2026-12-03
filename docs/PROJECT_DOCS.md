@@ -105,9 +105,13 @@ Completed since the previous documentation update:
 - PR #4 merged as `96567ad`; personal data integrity and backup protection are on `main`, and merge CI passed.
 - Direct-main development workflow and the no-legacy-migration constraint are documented in `AGENT.md`.
 
-Current work:
-- Porting shift, vacation and overtime behavior into pure domain modules. The new overtime model stores before/after/weekend durations without a manually selected rate; the calculator derives +50/+100/+200 categories. Vacation accounting includes pre-tracking days and uses personal shift overrides.
-- Regression tests are being added with the implementation. CI must be checked against the latest `main` commit before declaring this work complete.
+Completed in the current implementation:
+- Shift, vacation and overtime logic now lives in pure domain modules with `ScheduleEngine` as the facade.
+- Overtime stores before/after/weekend durations; +50/+100/+200 rates are calculated from time ranges, holidays and overtime position. Factory-free added shifts, Sunday/holiday rules and duration limits are covered.
+- Vacation accounting includes per-brigade pre-tracking use and counts calendar days using personal shift overrides.
+- Widgets, month/table screens, dashboard and handoff flow use the calculated overtime breakdown.
+- Regression tests and debug build passed CI on `main` commit `3bde4cc`. Device-level behavior has not yet been verified manually.
+- Detailed rules and module boundaries: [SCHEDULE_LOGIC.md](SCHEDULE_LOGIC.md).
 
 No release is implied by these merges.
 
