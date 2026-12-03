@@ -113,7 +113,7 @@ object SchedulePrintHtml {
             } else {
                 info.effectiveShift.code.ifEmpty { "—" }
             }
-            val holiday = info.holiday?.let { I18n.t(lang, it.labelKey) + " " + it.emoji }.orEmpty()
+            val holiday = info.holiday?.let { I18n.t(lang, it.key) + " " + it.emoji }.orEmpty()
             val overtime = if (privacy) "" else {
                 val breakdown = ScheduleEngine.overtimeBreakdown(
                     state.personal,
