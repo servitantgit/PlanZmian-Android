@@ -176,7 +176,8 @@ private fun MonthWidgetContent(personal: PersonalData, lang: String, monthOffset
                                     )
                                 )
                             }
-                            if (info.overtime?.hasAny == true && !isPrivacy) {
+                            val overtime = ScheduleEngine.overtimeBreakdown(personal, info.year, info.month, info.day, info.brigade)
+                            if (overtime.totalHours > 0.0 && !isPrivacy) {
                                 Box(
                                     modifier = GlanceModifier.fillMaxSize(),
                                     contentAlignment = Alignment.TopEnd
@@ -184,7 +185,7 @@ private fun MonthWidgetContent(personal: PersonalData, lang: String, monthOffset
                                     Box(
                                         modifier = GlanceModifier
                                             .padding(2.dp)
-                                            .background(overtimeColor(info.overtime.ratePercent))
+                                            .background(overtimeColor(overtime.highestRate))
                                     ) {}
                                 }
                             }
