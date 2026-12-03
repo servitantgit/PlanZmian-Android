@@ -122,4 +122,20 @@ class OvertimeCalculatorTest {
         assertEquals(OvertimeBreakdown(), OvertimeCalculator.categorize(date, ShiftType.MORNING, OvertimePosition.AFTER, Double.NaN, false))
     }
 
+    @Test
+    fun addedSundayShiftCanAlsoHaveBeforeOrAfterOvertime() {
+        val sunday = LocalDate.of(2026, 1, 4)
+        assertEquals(
+            OvertimeBreakdown(h100 = 9.0),
+            OvertimeCalculator.forDay(
+                sunday,
+                ShiftType.FREE,
+                ShiftType.MORNING,
+                false,
+                OvertimeEntry(beforeHours = 1.0),
+                false,
+            ),
+        )
+    }
+
 }
