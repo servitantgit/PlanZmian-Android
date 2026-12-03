@@ -459,6 +459,7 @@ private fun EditModeChooserDialog(
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShareAppDialog(state: com.grafik.ui.UiState, onDismiss: () -> Unit) {
     val context = LocalContext.current
