@@ -8,6 +8,7 @@ import com.grafik.data.RemoteScheduleRepository
 import com.grafik.domain.AppView
 import com.grafik.domain.Brigade
 import com.grafik.domain.OvertimeEntry
+import com.grafik.domain.otKey
 import com.grafik.domain.overtime.OvertimeCalculator
 import com.grafik.domain.ScheduleEngine
 import com.grafik.sync.GoogleDriveService
@@ -238,6 +239,11 @@ class GrafikViewModel(application: Application) : AndroidViewModel(application) 
                 else -> return@launch
             }
             repo.setCustomShift(s.year, s.month, day, s.brigade, code)
+            val overtime = s.personal.overtimes[otKey(s.year, s.month, day, s.brigade.id)]
+            if ((overtime?.weekendHours ?: 0.0) > 0.0) {
+                val remaining = OvertimeEntry(overtime?.beforeHours, overtime?.afterHours)
+                repo.setOvertime(s.year, s.month, day, s.brigade, remaining.takeIf { it.hasAny })
+            }
             selectedDay.value = day
         }
     }
