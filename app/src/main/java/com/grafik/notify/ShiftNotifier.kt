@@ -140,8 +140,12 @@ class ShiftReminderWorker(
             val brigade = com.grafik.domain.Brigade.fromId(data.myBrigadeId)
             val now = LocalDateTime.now()
             val today = LocalDate.now()
+            val reminderPrefs = applicationContext.getSharedPreferences(
+                "shift_reminder_state",
+                Context.MODE_PRIVATE,
+            )
 
-            // Check today and tomorrow
+            // Check today and tomorrow; deduplicate each shift reminder.
             for (offset in 0..1) {
                 val date = today.plusDays(offset.toLong())
                 val info = ScheduleEngine.dayInfo(
@@ -150,24 +154,31 @@ class ShiftReminderWorker(
                 if (!info.effectiveShift.isWorking) continue
                 val startH = ShiftHours.startHour(info.effectiveShift) ?: continue
                 val start = LocalDateTime.of(date, LocalTime.of(startH, 0))
-                val lead = Duration.ofHours(data.notifyLeadHours.toLong())
-                val windowStart = start.minus(lead)
-                // Notify if we are within 15 min after the lead moment (worker cadence)
-                if (!now.isBefore(windowStart) && now.isBefore(windowStart.plusMinutes(16))) {
-                    val label = when (info.effectiveShift) {
-                        ShiftType.MORNING -> "R (morning)"
-                        ShiftType.AFTERNOON -> "P (afternoon)"
-                        ShiftType.NIGHT -> "N (night)"
-                        else -> info.effectiveShift.code
+                val notificationKey = ShiftReminderLogic.notificationKey(date, brigade.id, data.notifyLeadHours)
+                if (
+                    ShiftReminderLogic.isWithinWindow(now, start, data.notifyLeadHours) &&
+                    !reminderPrefs.getBoolean(notificationKey, false) &&
+                    ShiftNotifier.canPostNotifications(applicationContext)
+                ) {
+                    val labelKey = when (info.effectiveShift) {
+                        ShiftType.MORNING -> "notificationMorning"
+                        ShiftType.AFTERNOON -> "notificationAfternoon"
+                        ShiftType.NIGHT -> "notificationNight"
+                        else -> null
                     }
+                    val label = labelKey?.let { I18n.t(data.language, it) } ?: info.effectiveShift.code
+                    val title = "${I18n.t(data.language, "notificationShiftIn")} ${data.notifyLeadHours}${I18n.t(data.language, "hourShort")}"
+                    val body = "${I18n.t(data.language, "brigade")} ${brigade.id}: $label · ${I18n.t(data.language, "notificationAt")} ${startH}:00"
                     ShiftNotifier.show(
                         applicationContext,
-                        title = "Shift in ${data.notifyLeadHours}h",
-                        body = "Brigade ${brigade.id}: $label at ${startH}:00",
+                        title = title,
+                        body = body,
                         id = 2000 + offset,
                         sound = data.notificationSound,
                         vibrate = data.notificationVibration,
+                        language = data.language,
                     )
+                    reminderPrefs.edit().putBoolean(notificationKey, true).apply()
                 }
             }
         }
