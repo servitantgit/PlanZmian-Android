@@ -208,7 +208,6 @@ fun GrafikApp(vm: GrafikViewModel) {
                                     "skin" -> "cellSkin"
                                     "vacation" -> "vacation"
                                     "notifications" -> "notifications"
-                                    "privacy" -> "privacyMode"
                                     "language" -> "language"
                                     "myBrigade" -> "myBrigade"
                                     "country" -> "country"
