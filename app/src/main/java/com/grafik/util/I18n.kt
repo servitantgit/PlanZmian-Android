@@ -457,6 +457,7 @@ object I18n {
         "P" -> "P"
         "N" -> "N"
         "U" -> "U"
+        "?" -> "?"
         else -> "-"
     }
 
@@ -465,6 +466,7 @@ object I18n {
         "P" -> t(lang, "afternoon")
         "N" -> t(lang, "night")
         "U" -> t(lang, "vacation")
+        "?" -> t(lang, "noSchedule")
         else -> t(lang, "dayOff")
     }
 
