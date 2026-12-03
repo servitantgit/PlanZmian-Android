@@ -81,6 +81,15 @@ fun MonthScreen(state: UiState, vm: GrafikViewModel) {
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(vertical = 16.dp)
                 )
+                if (!state.isScheduleAvailable) {
+                    Text(
+                        text = I18n.t(lang, "noSchedule"),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                }
             }
             items((1..12).toList()) { m ->
                 MonthCalendarBlock(state, m, vm)
