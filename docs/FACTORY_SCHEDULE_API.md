@@ -23,3 +23,9 @@ The catalog is year-aware. Shift lookup and planned-hours calculations use the s
 ## Refresh lifecycle
 
 The ViewModel applies the last valid cached payload during initialization, then performs a network refresh on the IO dispatcher. A successful refresh emits a schedule-version update so Compose recalculates the visible state. Widgets are refreshed after a valid cached or newly downloaded schedule is applied.
+
+## Missing-year behavior
+
+A missing year is not treated as a day off. The domain model returns `ShiftType.UNKNOWN` when no validated schedule exists for the requested year/date. The UI renders `?` and the localized `noSchedule` message; it does not display a free-day label. Dashboard schedule-dependent summaries and handoff flow are suppressed while the current year's factory schedule is unavailable. Month and year views show an explicit warning, and schedule-dependent vacation/planned-hours summaries are not presented as valid values.
+
+Personal custom shifts and vacation entries remain available without a factory schedule. A custom shift still takes precedence over the missing factory value. Notifications do not fire for unknown shifts because they have no start time.
