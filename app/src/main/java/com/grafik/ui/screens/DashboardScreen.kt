@@ -47,6 +47,7 @@ fun DashboardScreen(state: UiState) {
     val lang = state.language
     val isPrivacy = state.personal.privacyMode
     val today = state.today
+    val todayScheduleAvailable = ScheduleEngine.isScheduleAvailable(LocalDate.now().year)
     val displayShift = if (isPrivacy) today.factoryShift else today.effectiveShift
     val untilFree = ScheduleEngine.daysUntilFree(state.personal, state.brigade)
     val context = LocalContext.current
@@ -117,7 +118,7 @@ fun DashboardScreen(state: UiState) {
             }
         }
 
-        if (!state.isScheduleAvailable) {
+        if (!todayScheduleAvailable) {
             Text(
                 text = I18n.t(lang, "noSchedule"),
                 color = MaterialTheme.colorScheme.error,
@@ -127,7 +128,7 @@ fun DashboardScreen(state: UiState) {
         }
 
         // Shift handoff flow is meaningful only when the factory schedule is known.
-        if (state.isScheduleAvailable) {
+        if (todayScheduleAvailable) {
             ShiftHandoffFlowCard(state = state, cells = state.todayHandoff)
         }
 
