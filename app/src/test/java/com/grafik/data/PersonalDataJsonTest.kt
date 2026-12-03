@@ -49,7 +49,10 @@ class PersonalDataJsonTest {
             """{"notes":[]}""",
             """{"notes":{"2026-12-3":42}}""",
             """{"notificationsEnabled":"true"}""",
-            """{"vacations":{"A":["2026-12-4",false]}}"""
+            """{"vacations":{"A":["2026-12-4",false]}}""",
+            """{"vacationPreUsed":[]}""",
+            """{"overtimes":{"2026-12-3-A":{"weekendHours":"4"}}}""",
+            """{"overtimes":{"2026-12-3-A":{"ratePercent":100}}}"""
         )
 
         invalidJson.forEach { json ->
@@ -58,4 +61,16 @@ class PersonalDataJsonTest {
             }
         }
     }
+    @Test
+    fun decodesSeparateOvertimePositionsAndPriorVacationUse() {
+        val decoded = PersonalDataJson.decode(
+            """{"overtimes":{"2026-12-3-A":{"beforeHours":1.5,"afterHours":2,"weekendHours":0.5}},"vacationPreUsed":{"A":4}}"""
+        )
+
+        assertEquals(1.5, decoded.overtimes["2026-12-3-A"]?.beforeHours)
+        assertEquals(2.0, decoded.overtimes["2026-12-3-A"]?.afterHours)
+        assertEquals(0.5, decoded.overtimes["2026-12-3-A"]?.weekendHours)
+        assertEquals(4, decoded.vacationPreUsed["A"])
+    }
+
 }
