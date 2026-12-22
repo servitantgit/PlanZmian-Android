@@ -15,7 +15,7 @@ import java.time.YearMonth
 class FactoryScheduleCatalogTest {
     @Test
     fun remoteYearProvidesShiftsAndPlannedHours() {
-        val year = 2027
+        val year = 2030
         val shifts = (1..12).associateWith { month ->
             val days = YearMonth.of(year, month).lengthOfMonth()
             listOf(
@@ -48,6 +48,20 @@ class FactoryScheduleCatalogTest {
     }
 
     @Test
+    fun bundled2027ScheduleIsCompleteFallback() {
+        assertTrue(ScheduleEngine.isScheduleAvailable(2027))
+        for (month in 1..12) {
+            val days = YearMonth.of(2027, month).lengthOfMonth()
+            for (brigade in Brigade.entries) {
+                assertEquals(days, Schedule2027.shifts[month]?.get(brigade.id)?.size)
+                assertTrue((Schedule2027.plannedHours[month]?.get(brigade.id) ?: 0) > 0)
+            }
+        }
+        assertEquals(160, ScheduleEngine.plannedHours(2027, 1, Brigade.A))
+        assertEquals(136, ScheduleEngine.plannedHours(2027, 12, Brigade.D))
+    }
+
+    @Test
     fun missingYearIsUnknownAndNeverPresentedAsDayOff() {
         val missingYear = 2099
 
@@ -60,8 +74,8 @@ class FactoryScheduleCatalogTest {
 
     @Test
     fun invalidDateInAvailableYearIsUnknownNotFree() {
-        assertTrue(ScheduleEngine.isScheduleAvailable(2027))
-        assertEquals(ShiftType.UNKNOWN, ScheduleEngine.factoryShift(2027, 2, 30, Brigade.A))
+        assertTrue(ScheduleEngine.isScheduleAvailable(2030))
+        assertEquals(ShiftType.UNKNOWN, ScheduleEngine.factoryShift(2030, 2, 30, Brigade.A))
     }
 
     @Test
