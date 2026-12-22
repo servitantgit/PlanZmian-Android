@@ -18,7 +18,7 @@ If either required document is missing or stale, repair it as part of the task. 
 - Web deployment/API: https://planzmian.pages.dev/
 - Author/maintainer: repository owner only.
 - Kotlin + Jetpack Compose + Material 3. This is a native Android application, not a WebView wrapper.
-- **Never change** namespace or application ID `com.grafik` as part of branding work. Android update compatibility depends on it.
+- **Never change** namespace or application ID `com.grafik` as part of branding work. Android update compatibility depends on this.
 - Do not change the release signing identity or release process without explicit approval.
 
 ## Branch and commit workflow
@@ -54,7 +54,7 @@ If either required document is missing or stale, repair it as part of the task. 
 - Validate imported/restored backup data before writing it to local storage.
 - Preserve existing custom shifts/vacations when factory schedule data is unavailable.
 - Keep widget state consistent with validated schedule updates.
-- Avoid changing release signing, application ID, or versioning behavior without approval.
+- Release automation: only a push to `main` with `[publish-release]` in the pushed commit message runs the signed release workflow. The workflow reads `versionName` from `app/build.gradle.kts`, tests and builds the APK, then uploads it to the GitHub Release tagged with that exact version. See [RELEASING.md](RELEASING.md). Do not use manual Git tags for publishing.
 
 ## Validation and delivery
 

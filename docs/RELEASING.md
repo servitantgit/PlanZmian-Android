@@ -19,16 +19,19 @@ The signing archive delivered to the repository owner contains the keystore, cre
 
 1. Ensure the four Actions secrets above are configured.
 2. Update `versionCode` and `versionName` in `app/build.gradle.kts`. Every published APK must have a higher `versionCode` than the previous one.
-3. Push a version tag, for example:
+3. Commit the version change to `main`.
+4. Create a separate commit on `main` whose message contains the exact marker `[publish-release]`, for example:
 
-   ```bash
-   git tag v1.0.1
-   git push origin v1.0.1
+   ```text
+   [publish-release] Publish PlanZmian 1.0.2
    ```
 
-4. GitHub Actions runs unit tests, builds a signed release APK, and publishes it as an asset on the matching GitHub Release.
+5. Push that commit to `main`. GitHub Actions detects the marker, runs unit tests, builds the signed release APK, then uploads `app-release.apk` to the GitHub Release whose tag is exactly the Gradle `versionName`.
+6. If that release already exists, the workflow replaces its `app-release.apk` asset. Otherwise, it creates the release and uploads the APK.
 
-The release workflow fails before building if any signing secret is missing. It never falls back to a debug key.
+Do not create or push a Git tag manually. A normal commit without `[publish-release]` does not run the release job. The separate Android CI workflow continues to run on every push to `main` and pull request.
+
+The release workflow fails before building if any signing secret is missing or the Base64 keystore cannot be decoded. It never falls back to a debug key.
 
 ## In-app update behavior
 

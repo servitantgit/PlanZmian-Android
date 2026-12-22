@@ -32,8 +32,6 @@ Source root: `app/src/main/java/com/grafik/`
 
 Tests are under `app/src/test/java/com/grafik/`. CI is defined in `.github/workflows/ci.yml`; release automation is in `.github/workflows/release.yml`.
 
-This map is based on the repository tree and should be updated when files or responsibilities move.
-
 ## 3. Factory schedule data flow
 
 1. The app applies the last valid cached remote schedule during startup.
@@ -88,13 +86,15 @@ Local commands:
 Release automation and signing requirements: [RELEASING.md](RELEASING.md).
 
 - Keep the package ID `com.grafik` and release signing key stable.
-- Release tags matching `v*` trigger release workflow.
+- A push to `main` whose commit message contains `[publish-release]` triggers the signed release workflow.
+- The release tag is the exact Gradle `versionName`; an existing release receives a replacement APK asset, otherwise a new release is created.
+- Ordinary commits do not publish releases.
 - Do not publish a release without explicit user approval.
 - A green test/CI result is not the same as a device-level backup/restore test.
 
 ## 7. Current project status
 
-Last documentation update: 2026-12-03.
+Last documentation update: 2026-12-22.
 
 Merged work on `main`:
 - App branding changed to PlanZmian while retaining `com.grafik`.
