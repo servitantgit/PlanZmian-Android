@@ -18,6 +18,12 @@ object FactoryScheduleCatalog {
             revision = 0,
             shifts = Schedule2026.shifts,
             plannedHours = Schedule2026.plannedHours,
+        ),
+        Schedule2027.YEAR to FactoryScheduleYear(
+            year = Schedule2027.YEAR,
+            revision = 15,
+            shifts = Schedule2027.shifts,
+            plannedHours = Schedule2027.plannedHours,
         )
     )
 
